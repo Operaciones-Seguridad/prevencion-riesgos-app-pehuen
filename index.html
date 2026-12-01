@@ -1697,9 +1697,34 @@
       <div class="card-header-row" id="hdrVsCda"><h2>Comité de Aplicación (CDA) por protocolo</h2><button class="collapse-toggle" id="toggleVsCda" type="button" aria-label="Contraer o expandir">▾</button></div><div class="collapsible-body" id="bodyVsCda">
       <div class="desc">Registre el Comité de Aplicación (CDA) de cada protocolo —su constitución, sesiones y actualizaciones— con el acta o documento de respaldo, para tenerlo a mano en caso de fiscalización.</div>
       <div style="overflow-x:auto;"><table>
-        <thead><tr><th>Protocolo</th><th>CDA</th><th>Registros</th><th>Último registro</th><th>Próxima revisión</th></tr></thead>
+        <thead><tr><th>Protocolo</th><th>CDA</th><th>Integrantes vigentes</th><th>Registros</th><th>Último registro</th><th>Próxima revisión</th></tr></thead>
         <tbody id="vsCdaResumenTable"></tbody>
       </table></div>
+      <h3 style="margin:18px 0 6px;font-size:15px;" id="cdaIntTitulo">Integrantes del CDA</h3>
+      <div class="desc">Quiénes integran el Comité de Aplicación de cada protocolo, a quién representan y desde cuándo. Una persona puede integrar el CDA de varios protocolos: márcalos todos al agregarla. Al dejar el comité se le pone fecha de término y pasa al historial.</div>
+      <div class="form-grid">
+        <div><label>Trabajador (o persona externa)</label><select id="cdaIntTrabajador"></select></div>
+        <div><label>Nombre</label><input id="cdaIntNombre" maxlength="200" placeholder="Nombre de la persona externa"></div>
+        <div><label>Cargo / institución</label><input id="cdaIntCargo" maxlength="200" placeholder="Ej: Experto en prevención, Mutual de Seguridad"></div>
+        <div><label>Representa a</label><select id="cdaIntRepresenta"></select></div>
+        <div><label>Función en el CDA</label><select id="cdaIntFuncion"></select></div>
+        <div><label>Integrante desde</label><input type="date" id="cdaIntDesde"></div>
+        <div style="grid-column:1/-1;"><label>Protocolos (CDA que integra)</label><div class="toolbar" id="cdaIntProtocolos" style="margin-top:2px;"></div></div>
+        <div style="grid-column:1/-1;"><label>Observación (opcional)</label><input id="cdaIntObs" maxlength="500" placeholder="Ej: Designado en reunión del 10-03-2026"></div>
+      </div>
+      <div class="toolbar" style="margin-top:10px;">
+        <button class="btn small" id="cdaIntGuardarBtn" type="button">+ Agregar integrante</button>
+        <button class="btn small secondary" id="cdaIntCancelarBtn" type="button" style="display:none;">Cancelar edición</button>
+      </div>
+      <div class="toolbar" style="margin-top:12px;">
+        <div class="field"><label>Protocolo</label><select id="cdaIntFiltroProtocolo"></select></div>
+        <label style="display:flex;align-items:center;gap:6px;font-weight:400;margin-top:18px;"><input type="checkbox" id="cdaIntVerAnteriores" style="width:auto;min-height:auto;"> Mostrar integrantes anteriores</label>
+      </div>
+      <div style="overflow-x:auto;"><table>
+        <thead><tr><th>Protocolo</th><th>Integrante</th><th>Representa a</th><th>Función</th><th>Desde</th><th>Estado</th><th></th></tr></thead>
+        <tbody id="cdaIntTable"></tbody>
+      </table></div>
+
       <h3 style="margin:18px 0 6px;font-size:15px;" id="vsCdaFormTitulo">Registrar CDA</h3>
       <div class="form-grid">
         <div><label>Protocolo</label><select id="cdaProtocolo"></select></div>
@@ -1708,7 +1733,7 @@
         <div><label>Próxima revisión (opcional)</label><input type="date" id="cdaProxima"></div>
         <div><label>Acta o documento (opcional)</label><input type="file" id="cdaArchivo" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"></div>
       </div>
-      <label>Integrantes</label>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><label style="margin:0;">Integrantes</label><button class="subtle-btn" id="cdaCargarIntegrantesBtn" type="button">Cargar integrantes vigentes del protocolo</button></div>
       <textarea id="cdaIntegrantes" placeholder="Nombre y cargo de cada integrante (empleador, trabajadores, prevención, mutualidad...)"></textarea>
       <label style="margin-top:10px;">Acuerdos y observaciones</label>
       <textarea id="cdaObs" placeholder="Acuerdos, temas tratados u observaciones (opcional)"></textarea>
@@ -4612,7 +4637,7 @@
    ========================================================= */
 const DB_NAME = "prevencion_riesgos_db";
 const DB_VERSION = 50;
-const STORES = ["empresa","areas","trabajadores","protocolos","inspecciones","matriz","examenes","checklists","programa","capacitaciones","accidentes","horasHombre","matrizHistorial","catalogosExtra","epp","planoRiesgos","estudioEpp","medidasControlVS","cumplimientoLegal","bitacoraProtocolo","ganttProtocolo","infractores","rankingVelocidad","astRegistros","tmertRegistros","arbolesCausales","riohys","documentos","cphysMiembros","cphysReuniones","correosResponsables","cphysPrograma","cphysCapacitaciones","grdAmenazas","grdComite","grdPlanRespuesta","grdSimulacros","grdPlanAccion","grdPlanEmergencia","grdExtintores","registroExtintores","iapRegistros","accesoPerfiles","accesoUsuarios","levantamientos","compromisosItems","compromisosRegistros","planAccionMatriz","eppStock","accInvestigaciones","ds44Obligaciones","ds44Cumplimiento","cursosObligatorios","trabajadorCursos","ds67Evaluaciones","cphysAcuerdos","irlCargos","irlEntregas","riohysEntregas","diagnosticos","izajeCarga","transitoInvestigaciones","programaPlantillas","programaCargo","programaPersonas","programaConductual","vsExpuestos","vsCda","vsEvaluaciones","vsMovimientos","matrizVersiones","vsExamenesOcup","objetivosGestion","indicadoresGestion","medidasIndicadores","cphysComisiones","compromisosAsesoria","cphysInvestigaciones","cphysDocumentos","cphysChequeos","cphysChequeoItems","trabajadorDocumentos"];
+const STORES = ["empresa","areas","trabajadores","protocolos","inspecciones","matriz","examenes","checklists","programa","capacitaciones","accidentes","horasHombre","matrizHistorial","catalogosExtra","epp","planoRiesgos","estudioEpp","medidasControlVS","cumplimientoLegal","bitacoraProtocolo","ganttProtocolo","infractores","rankingVelocidad","astRegistros","tmertRegistros","arbolesCausales","riohys","documentos","cphysMiembros","cphysReuniones","correosResponsables","cphysPrograma","cphysCapacitaciones","grdAmenazas","grdComite","grdPlanRespuesta","grdSimulacros","grdPlanAccion","grdPlanEmergencia","grdExtintores","registroExtintores","iapRegistros","accesoPerfiles","accesoUsuarios","levantamientos","compromisosItems","compromisosRegistros","planAccionMatriz","eppStock","accInvestigaciones","ds44Obligaciones","ds44Cumplimiento","cursosObligatorios","trabajadorCursos","ds67Evaluaciones","cphysAcuerdos","irlCargos","irlEntregas","riohysEntregas","diagnosticos","izajeCarga","transitoInvestigaciones","programaPlantillas","programaCargo","programaPersonas","programaConductual","vsExpuestos","vsCda","vsEvaluaciones","vsMovimientos","matrizVersiones","vsExamenesOcup","objetivosGestion","indicadoresGestion","medidasIndicadores","cphysComisiones","compromisosAsesoria","cphysInvestigaciones","cphysDocumentos","cphysChequeos","cphysChequeoItems","trabajadorDocumentos","vsCdaIntegrantes"];
 let db;
 let storageMode = "indexeddb"; // "indexeddb" | "localstorage" | "memory" | "api"
 let memStore = {};
@@ -19698,6 +19723,8 @@ on(vsEl("fiscExcelBtn"), "click", ()=>{
       (CACHE.medidasControlVS||[]).filter(x=>ok(x.protocoloId)).map(x=>[protoName(x.protocoloId), x.puesto||"", x.descripcion||"", x.jerarquia?(x.jerarquia+") "+(JERARQUIA_LABEL[x.jerarquia]||"")):"", x.responsable||"", x.plazo?fmtDate(x.plazo):"", vsMedidaAtrasada(x)?"Atrasada":(VS_MEDIDA_ESTADO_LABEL[x.estado]||""), x.fechaAplicacion?fmtDate(x.fechaAplicacion):"", x.evidenciaData?"Sí":"No", vsConservarHasta(x.fechaAplicacion||x.plazo, x.protocoloId)])],
     ["CDA", ["Protocolo","Fecha","Tipo","Integrantes","Acuerdos y observaciones","Próxima revisión","Documento","Conservar hasta"],
       (CACHE.vsCda||[]).filter(x=>ok(x.protocoloId)).map(x=>[protoName(x.protocoloId), x.fecha?fmtDate(x.fecha):"", CDA_TIPO_LABEL[x.tipo]||"", x.integrantes||"", x.obs||"", x.proximaRevision?fmtDate(x.proximaRevision):"", x.archivoNombre||"", vsConservarHasta(x.fecha, x.protocoloId)])],
+    ["Integrantes CDA", ["Protocolo","Integrante","RUT","Cargo / institución","Representa a","Función","Desde","Hasta","Estado","Observación"],
+      (CACHE.vsCdaIntegrantes||[]).filter(x=>ok(x.protocoloId)).sort((a,b)=>protoName(a.protocoloId).localeCompare(protoName(b.protocoloId)) || cdaIntNombre(a).localeCompare(cdaIntNombre(b))).map(x=>[protoName(x.protocoloId), cdaIntNombre(x), x.trabajadorId?rut(x.trabajadorId):"", cdaIntCargo(x), CDA_REPRESENTA[x.representa]||x.representa||"", CDA_FUNCION[x.funcion]||"", x.desde?fmtDate(x.desde):"", x.hasta?fmtDate(x.hasta):"", cdaIntVigente(x)?"Vigente":"Anterior", x.observacion||""])],
     ["Exámenes ocupacionales", ["RUT","Nombre","Tipo de examen","Fecha del examen","Factores evaluados","Vencimiento","Aptitud","Restricciones","Centro","Examen de drogas","Fecha drogas","Resultado drogas","Vencimiento drogas","Observaciones"],
       (CACHE.vsExamenesOcup||[]).slice().sort((a,b)=>String(b.fechaExamen||"").localeCompare(String(a.fechaExamen||""))).map(x=>{ const e = vsOcupEstado(x); return [rut(x.trabajadorId), nom(x.trabajadorId), VS_OCUP_TIPO_LABEL[x.tipo]||"", x.fechaExamen?fmtDate(x.fechaExamen):"", vsOcupFactoresTxt(x), e.vence?fmtDate(e.vence):"", VS_APTITUD_LABEL[x.aptitud]||"", x.restricciones||"", x.centro||"", VS_OCUP_DROGAS_LABEL[x.drogasEstado]||"No realizado", x.drogasFecha?fmtDate(x.drogasFecha):"", VS_OCUP_DROGAS_RES_LABEL[x.drogasResultado]||"", x.drogasVencimiento?fmtDate(x.drogasVencimiento):"", x.obs||""]; })],
     ["Cambios de puesto", ["Fecha","Protocolo","RUT","Nombre","Cargo anterior","Área anterior","Cargo nuevo","Área nueva","Decisión","Observaciones","Registrado por","Conservar hasta"],
@@ -19738,6 +19765,13 @@ function vsInformeFiscalizacionPdf(){
     ["Registros de CDA", r.cda.length],
     ["Anos de conservacion de registros definidos", +p.conservacionAnios>0 ? p.conservacionAnios : "sin definir"],
   ], styles:{fontSize:9}, headStyles:{fillColor:[42,120,214]}, columnStyles:{1:{halign:"center"}} });
+  y = doc.lastAutoTable.finalY + 8;
+
+  const integrantesCda = cdaIntegrantesVigentes(protoId);
+  titulo(`Integrantes vigentes del Comite de Aplicacion (CDA) - ${integrantesCda.length}`);
+  doc.autoTable({ startY:y, head:[["Integrante","Cargo / institucion","Representa a","Funcion","Desde"]],
+    body: integrantesCda.length ? integrantesCda.map(x=>[corto(cdaIntNombre(x), 60), corto(cdaIntCargo(x), 60)||"-", CDA_REPRESENTA[x.representa]||"-", CDA_FUNCION[x.funcion]||"-", x.desde?fmtDate(x.desde):"-"]) : [["Sin integrantes registrados para este protocolo.","","","",""]],
+    styles:{fontSize:8, cellPadding:1.6}, headStyles:{fillColor:[42,120,214]} });
   y = doc.lastAutoTable.finalY + 8;
 
   titulo(`Comite de Aplicacion (CDA) - ${r.cda.length} registro(s)`);
@@ -20032,6 +20066,152 @@ on(vsEl("ocExportBtn"), "click", ()=>{
   XLSX.writeFile(wb, `Examenes_ocupacionales_${emp}_${new Date().toISOString().slice(0,10)}.xlsx`);
 });
 
+/* --- Integrantes del Comité de Aplicación (CDA) ---
+   Store "vsCdaIntegrantes": un registro por persona y protocolo
+   {id, protocoloId, trabajadorId (o null si es externa), nombre, cargo,
+   representa, funcion, desde, hasta (vacío = vigente), observacion,
+   fechaCreacion}. Si viene de la nómina, se muestran el nombre y el cargo
+   actuales del trabajador. Dar de baja = poner fecha de término (pasa al
+   historial). El conector MCP replica estas reglas (mcp/dominio/vigilancia.js). */
+const CDA_REPRESENTA = { empleador:"Empleador", trabajadores:"Trabajadores", cphs:"Comité Paritario", sindicato:"Sindicato", prevencion:"Experto en prevención", oal:"Mutualidad / OAL", otro:"Otro" };
+const CDA_FUNCION = { integrante:"Integrante", presidente:"Presidente", secretario:"Secretario" };
+function cdaIntTrab(x){ return x && x.trabajadorId ? (CACHE.trabajadores||[]).find(t=>t.id===x.trabajadorId) : null; }
+function cdaIntNombre(x){ const t = cdaIntTrab(x); return (t && t.nombre) || x.nombre || "—"; }
+function cdaIntCargo(x){ const t = cdaIntTrab(x); return x.cargo || (t && t.cargo) || ""; }
+function cdaIntVigente(x){ return !x.hasta || daysUntil(x.hasta) >= 0; }
+function cdaIntClave(x){ return x.trabajadorId ? "t:"+x.trabajadorId : "n:"+matrizNorm(x.nombre); }
+function cdaIntegrantesVigentes(protoId){
+  const orden = {presidente:0, secretario:1};
+  return (CACHE.vsCdaIntegrantes||[]).filter(x=>x.protocoloId===protoId && cdaIntVigente(x))
+    .sort((a,b)=> (orden[a.funcion]??2)-(orden[b.funcion]??2) || cdaIntNombre(a).localeCompare(cdaIntNombre(b)));
+}
+let cdaIntEditingId = null;
+function resetCdaIntForm(){
+  cdaIntEditingId = null;
+  ["cdaIntTrabajador","cdaIntNombre","cdaIntCargo","cdaIntDesde","cdaIntObs"].forEach(id=>{ vsEl(id).value = ""; });
+  vsEl("cdaIntRepresenta").value = "trabajadores"; vsEl("cdaIntFuncion").value = "integrante";
+  vsEl("cdaIntNombre").disabled = false;
+  vsEl("cdaIntProtocolos").querySelectorAll("input").forEach(i=>{ i.checked = false; i.disabled = false; });
+  vsEl("cdaIntGuardarBtn").textContent = "+ Agregar integrante"; vsEl("cdaIntCancelarBtn").style.display = "none";
+  vsEl("cdaIntTitulo").textContent = "Integrantes del CDA";
+}
+function cdaIntSyncNombre(){
+  const t = (CACHE.trabajadores||[]).find(x=>x.id===vsEl("cdaIntTrabajador").value);
+  vsEl("cdaIntNombre").disabled = !!t;
+  if(t){ vsEl("cdaIntNombre").value = t.nombre||""; if(!vsEl("cdaIntCargo").value) vsEl("cdaIntCargo").value = t.cargo||""; }
+}
+function renderCdaIntegrantes(){
+  if(!vsEl("cdaIntTable")) return;
+  const protos = vsProtocolosOrdenados();
+  // Formulario: selects y casillas de protocolo, conservando lo que el usuario ya marcó.
+  if(!vsEl("cdaIntRepresenta").options.length){
+    vsEl("cdaIntRepresenta").innerHTML = Object.entries(CDA_REPRESENTA).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+    vsEl("cdaIntFuncion").innerHTML = Object.entries(CDA_FUNCION).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+    vsEl("cdaIntRepresenta").value = "trabajadores";
+  }
+  const selT = vsEl("cdaIntTrabajador"), curT = selT.value;
+  selT.innerHTML = '<option value="">— Persona externa (escribir el nombre) —</option>' + (CACHE.trabajadores||[]).slice().sort((a,b)=>(a.nombre||"").localeCompare(b.nombre||"")).map(t=>`<option value="${t.id}">${incEsc(t.nombre)}${t.cargo?" — "+incEsc(t.cargo):""}</option>`).join("");
+  selT.value = curT || "";
+  const wrap = vsEl("cdaIntProtocolos");
+  const marcados = new Set(Array.from(wrap.querySelectorAll("input:checked")).map(i=>i.value));
+  const bloqueados = Array.from(wrap.querySelectorAll("input:disabled")).length > 0;
+  wrap.innerHTML = protos.map(p=>`<label style="display:flex;align-items:center;gap:6px;font-weight:400;"><input type="checkbox" value="${p.id}" style="width:auto;min-height:auto;"${marcados.has(p.id)?" checked":""}${bloqueados && !marcados.has(p.id)?" disabled":""}> ${incEsc(vsEtiqueta(p))}</label>`).join("") || '<span class="empty">Sin protocolos</span>';
+  const fSel = vsEl("cdaIntFiltroProtocolo"), fCur = fSel.value;
+  fSel.innerHTML = '<option value="">Todos</option>' + protos.map(p=>`<option value="${p.id}">${incEsc(vsEtiqueta(p))}</option>`).join("");
+  fSel.value = protos.some(p=>p.id===fCur) ? fCur : "";
+  // Tabla
+  const verAnt = vsEl("cdaIntVerAnteriores").checked, fil = fSel.value;
+  const ordenP = new Map(protos.map((p,i)=>[p.id,i]));
+  const orden = {presidente:0, secretario:1};
+  const filas = (CACHE.vsCdaIntegrantes||[]).filter(x=>(!fil || x.protocoloId===fil) && (verAnt || cdaIntVigente(x)))
+    .sort((a,b)=> (ordenP.get(a.protocoloId)??99)-(ordenP.get(b.protocoloId)??99) || (cdaIntVigente(a)?0:1)-(cdaIntVigente(b)?0:1) || (orden[a.funcion]??2)-(orden[b.funcion]??2) || cdaIntNombre(a).localeCompare(cdaIntNombre(b)));
+  vsEl("cdaIntTable").innerHTML = filas.map(x=>{
+    const vig = cdaIntVigente(x), cargo = cdaIntCargo(x);
+    return `<tr${vig?"":' style="opacity:.65;"'}>
+      <td>${incEsc(protoName(x.protocoloId))}</td>
+      <td><strong>${incEsc(cdaIntNombre(x))}</strong>${cargo?`<div class="kv">${incEsc(cargo)}</div>`:""}${x.trabajadorId?"":'<div class="kv">Externo</div>'}${x.observacion?`<div class="kv">${incEsc(x.observacion)}</div>`:""}</td>
+      <td>${incEsc(CDA_REPRESENTA[x.representa]||x.representa||"—")}</td>
+      <td>${incEsc(CDA_FUNCION[x.funcion]||"—")}</td>
+      <td>${x.desde?fmtDate(x.desde):"—"}</td>
+      <td>${vig ? (x.hasta ? `<span class="pill proximo">Hasta ${fmtDate(x.hasta)}</span>` : '<span class="pill vigente">Vigente</span>') : `<span class="pill pendiente">Dejó el CDA el ${fmtDate(x.hasta)}</span>`}</td>
+      <td style="white-space:nowrap;"><button class="subtle-btn" data-cdaint-edit="${x.id}">Editar</button>${vig&&!x.hasta?` <button class="subtle-btn" data-cdaint-baja="${x.id}">Dar de baja</button>`:""} <button class="subtle-btn" data-cdaint-del="${x.id}">Eliminar</button></td>
+    </tr>`;
+  }).join("") || `<tr><td class="empty" colspan="7">${(CACHE.vsCdaIntegrantes||[]).length ? "Ningún integrante coincide con el filtro" : "Sin integrantes registrados todavía"}</td></tr>`;
+}
+on(vsEl("cdaIntTrabajador"), "change", cdaIntSyncNombre);
+on(vsEl("cdaIntFiltroProtocolo"), "change", renderCdaIntegrantes);
+on(vsEl("cdaIntVerAnteriores"), "change", renderCdaIntegrantes);
+on(vsEl("cdaIntCancelarBtn"), "click", ()=>{ resetCdaIntForm(); renderCdaIntegrantes(); });
+on(vsEl("cdaIntGuardarBtn"), "click", async ()=>{
+  const trabajadorId = vsEl("cdaIntTrabajador").value || null;
+  const t = trabajadorId ? (CACHE.trabajadores||[]).find(x=>x.id===trabajadorId) : null;
+  const nombre = (t ? t.nombre : vsEl("cdaIntNombre").value).trim().replace(/\s+/g," ");
+  const cargo = vsEl("cdaIntCargo").value.trim(), representa = vsEl("cdaIntRepresenta").value, funcion = vsEl("cdaIntFuncion").value;
+  const desde = vsEl("cdaIntDesde").value || null, observacion = vsEl("cdaIntObs").value.trim();
+  const protocolos = Array.from(vsEl("cdaIntProtocolos").querySelectorAll("input:checked")).map(i=>i.value);
+  if(!nombre){ alert("Elige un trabajador o escribe el nombre de la persona externa."); return; }
+  if(!protocolos.length){ alert("Marca al menos un protocolo (el CDA que integra)."); return; }
+  const todos = CACHE.vsCdaIntegrantes || [];
+  if(cdaIntEditingId){
+    const ant = todos.find(x=>x.id===cdaIntEditingId);
+    if(!ant){ alert("El integrante que estabas editando ya no existe."); resetCdaIntForm(); renderCdaIntegrantes(); return; }
+    if(ant.hasta && desde && ant.hasta < desde){ alert("La fecha de inicio no puede ser posterior a la fecha de término."); return; }
+    await put("vsCdaIntegrantes", Object.assign({}, ant, {trabajadorId, nombre, cargo, representa, funcion, desde, observacion}));
+    await loadCache(); resetCdaIntForm(); renderVsCda();
+    alert("Integrante actualizado.");
+    return;
+  }
+  const clave = trabajadorId ? "t:"+trabajadorId : "n:"+matrizNorm(nombre);
+  const ya = protocolos.filter(pid=>todos.some(x=>x.protocoloId===pid && cdaIntVigente(x) && cdaIntClave(x)===clave));
+  const nuevos = protocolos.filter(pid=>!ya.includes(pid));
+  if(!nuevos.length){ alert(`${nombre} ya integra el CDA de ${ya.map(protoName).join(", ")}.`); return; }
+  for(const protocoloId of nuevos){
+    await put("vsCdaIntegrantes", {id: uid(), protocoloId, trabajadorId, nombre, cargo, representa, funcion, desde, hasta: null, observacion, fechaCreacion: new Date().toISOString()});
+  }
+  await loadCache(); resetCdaIntForm(); renderVsCda();
+  alert(`${nombre} agregado(a) al CDA de ${nuevos.map(protoName).join(", ")}.` + (ya.length ? ` Ya integraba el de ${ya.map(protoName).join(", ")}.` : ""));
+});
+on(vsEl("cdaIntTable"), "click", async (e)=>{
+  const buscar = a => { const b = e.target.closest(`[${a}]`); return b ? (CACHE.vsCdaIntegrantes||[]).find(x=>x.id===b.getAttribute(a)) : null; };
+  let x;
+  if((x = buscar("data-cdaint-edit"))){
+    resetCdaIntForm(); cdaIntEditingId = x.id;
+    vsEl("cdaIntTrabajador").value = x.trabajadorId || ""; vsEl("cdaIntNombre").value = cdaIntNombre(x); vsEl("cdaIntNombre").disabled = !!x.trabajadorId;
+    vsEl("cdaIntCargo").value = x.cargo || ""; vsEl("cdaIntRepresenta").value = x.representa || "otro"; vsEl("cdaIntFuncion").value = x.funcion || "integrante";
+    vsEl("cdaIntDesde").value = x.desde || ""; vsEl("cdaIntObs").value = x.observacion || "";
+    vsEl("cdaIntProtocolos").querySelectorAll("input").forEach(i=>{ i.checked = i.value===x.protocoloId; i.disabled = true; });
+    vsEl("cdaIntGuardarBtn").textContent = "Guardar cambios"; vsEl("cdaIntCancelarBtn").style.display = "";
+    vsEl("cdaIntTitulo").textContent = `Editando integrante: ${cdaIntNombre(x)} (${protoName(x.protocoloId)})`;
+    vsEl("cdaIntTitulo").scrollIntoView({behavior:"smooth", block:"start"});
+    return;
+  }
+  if((x = buscar("data-cdaint-baja"))){
+    const r = prompt(`Fecha en que ${cdaIntNombre(x)} deja el CDA de ${protoName(x.protocoloId)} (AAAA-MM-DD):`, vsIso(new Date()));
+    if(r === null) return;
+    const f = String(r).trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(f) || isNaN(new Date(f+"T12:00:00"))){ alert("Fecha no válida. Usa el formato AAAA-MM-DD."); return; }
+    if(x.desde && f < x.desde){ alert("La fecha de término no puede ser anterior a la fecha de inicio."); return; }
+    await put("vsCdaIntegrantes", Object.assign({}, x, {hasta: f}));
+    await loadCache(); renderVsCda();
+    alert(`${cdaIntNombre(x)} queda en el historial del CDA de ${protoName(x.protocoloId)}.`);
+    return;
+  }
+  if((x = buscar("data-cdaint-del"))){
+    if(!confirm(`¿Eliminar a ${cdaIntNombre(x)} del CDA de ${protoName(x.protocoloId)}? Si dejó el comité, es mejor usar «Dar de baja» para conservar el historial.`)) return;
+    await deleteRecord("vsCdaIntegrantes", x.id);
+    await loadCache(); if(cdaIntEditingId===x.id) resetCdaIntForm(); renderVsCda();
+  }
+});
+on(vsEl("cdaCargarIntegrantesBtn"), "click", ()=>{
+  const pid = vsEl("cdaProtocolo").value;
+  if(!pid){ alert("Elige primero el protocolo del registro de CDA."); return; }
+  const lista = cdaIntegrantesVigentes(pid);
+  if(!lista.length){ alert(`El CDA de ${protoName(pid)} no tiene integrantes vigentes registrados.`); return; }
+  const ta = vsEl("cdaIntegrantes");
+  if(ta.value.trim() && !confirm("¿Reemplazar el texto de integrantes por la nómina vigente del CDA?")) return;
+  ta.value = lista.map(x=>{ const c = cdaIntCargo(x); return `${cdaIntNombre(x)}${c?" — "+c:""} (${CDA_REPRESENTA[x.representa]||"—"}${x.funcion && x.funcion!=="integrante"?", "+CDA_FUNCION[x.funcion]:""})`; }).join("\n");
+});
+
 /* --- Comité de Aplicación (CDA) por protocolo --- */
 let cdaEditingId = null;
 function resetCdaForm(){
@@ -20048,11 +20228,13 @@ function renderVsCda(){
     return `<tr>
       <td><strong>${incEsc(vsEtiqueta(p))}</strong></td>
       <td>${regs.length ? '<span class="pill vigente">Registrado</span>' : (requiere ? '<span class="pill vencido">Sin CDA</span>' : '<span class="kv">No aplica</span>')}</td>
+      <td>${(()=>{ const n = cdaIntegrantesVigentes(p.id).length; return n ? n : (requiere ? '<span class="pill vencido">Sin integrantes</span>' : "—"); })()}</td>
       <td>${regs.length}</td>
       <td>${ult ? fmtDate(ult.fecha)+' <span class="kv">('+(CDA_TIPO_LABEL[ult.tipo]||"")+')</span>' : "—"}</td>
       <td>${ult && ult.proximaRevision ? fmtDate(ult.proximaRevision) : "—"}</td>
     </tr>`;
-  }).join("") || `<tr><td class="empty" colspan="5">Sin protocolos</td></tr>`;
+  }).join("") || `<tr><td class="empty" colspan="6">Sin protocolos</td></tr>`;
+  renderCdaIntegrantes();
   const filtro = vsEl("filterCdaProtocolo").value;
   const regs = (CACHE.vsCda||[]).filter(c=>!filtro || c.protocoloId===filtro).sort((a,b)=>String(b.fecha||"").localeCompare(String(a.fecha||"")));
   vsEl("vsCdaTable").innerHTML = regs.map(c=>`<tr>
