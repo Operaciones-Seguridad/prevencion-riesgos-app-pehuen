@@ -1681,6 +1681,7 @@
         <div class="field"><label>Vigencia</label><select id="ocVig"><option value="">Todas</option><option value="vencido">Vencido</option><option value="por_vencer">Por vencer</option><option value="vigente">Vigente</option><option value="sin_vencimiento">Sin vencimiento</option><option value="sin_examen">Sin examen</option></select></div>
         <div class="field"><label>Aptitud</label><select id="ocApt"><option value="">Todas</option><option value="apto">Apto</option><option value="restricciones">Con restricciones</option><option value="no_apto">No apto</option></select></div>
         <div class="field"><label>Examen de drogas</label><select id="ocDrogas"><option value="">Todos</option><option value="atencion">Pendiente, positivo o vencido</option><option value="negativo">Negativo vigente</option><option value="no">No realizado</option></select></div>
+        <div class="field"><label>Psicosensotécnico</label><select id="ocPsico"><option value="">Todos</option><option value="atencion">Vencido, por vencer o con observaciones</option><option value="vigente">Aprobado vigente</option><option value="sin">Sin registro</option></select></div>
       </div>
       <div class="toolbar" style="margin-top:4px;">
         <button class="btn small" id="ocNuevoBtn" type="button">Registrar examen</button>
@@ -1688,7 +1689,7 @@
         <div class="field"><div class="kv" id="ocConteo"></div></div>
       </div>
       <div style="overflow-x:auto;"><table>
-        <thead><tr><th>Trabajador</th><th>Cargo / Área</th><th>Último examen</th><th>Factores de riesgo evaluados</th><th>Vencimiento</th><th>Aptitud</th><th>Examen de drogas</th><th></th></tr></thead>
+        <thead><tr><th>Trabajador</th><th>Cargo / Área</th><th>Último examen ocupacional</th><th>Factores de riesgo evaluados</th><th>Vencimiento</th><th>Aptitud</th><th>Examen de drogas</th><th>Psicosensotécnico</th><th></th></tr></thead>
         <tbody id="vsOcupTable"></tbody>
       </table></div>
     </div></div>
@@ -19725,8 +19726,8 @@ on(vsEl("fiscExcelBtn"), "click", ()=>{
       (CACHE.vsCda||[]).filter(x=>ok(x.protocoloId)).map(x=>[protoName(x.protocoloId), x.fecha?fmtDate(x.fecha):"", CDA_TIPO_LABEL[x.tipo]||"", x.integrantes||"", x.obs||"", x.proximaRevision?fmtDate(x.proximaRevision):"", x.archivoNombre||"", vsConservarHasta(x.fecha, x.protocoloId)])],
     ["Integrantes CDA", ["Protocolo","Integrante","RUT","Cargo / institución","Representa a","Función","Desde","Hasta","Estado","Observación"],
       (CACHE.vsCdaIntegrantes||[]).filter(x=>ok(x.protocoloId)).sort((a,b)=>protoName(a.protocoloId).localeCompare(protoName(b.protocoloId)) || cdaIntNombre(a).localeCompare(cdaIntNombre(b))).map(x=>[protoName(x.protocoloId), cdaIntNombre(x), x.trabajadorId?rut(x.trabajadorId):"", cdaIntCargo(x), CDA_REPRESENTA[x.representa]||x.representa||"", CDA_FUNCION[x.funcion]||"", x.desde?fmtDate(x.desde):"", x.hasta?fmtDate(x.hasta):"", cdaIntVigente(x)?"Vigente":"Anterior", x.observacion||""])],
-    ["Exámenes ocupacionales", ["RUT","Nombre","Tipo de examen","Fecha del examen","Factores evaluados","Vencimiento","Aptitud","Restricciones","Centro","Examen de drogas","Fecha drogas","Resultado drogas","Vencimiento drogas","Observaciones"],
-      (CACHE.vsExamenesOcup||[]).slice().sort((a,b)=>String(b.fechaExamen||"").localeCompare(String(a.fechaExamen||""))).map(x=>{ const e = vsOcupEstado(x); return [rut(x.trabajadorId), nom(x.trabajadorId), VS_OCUP_TIPO_LABEL[x.tipo]||"", x.fechaExamen?fmtDate(x.fechaExamen):"", vsOcupFactoresTxt(x), e.vence?fmtDate(e.vence):"", VS_APTITUD_LABEL[x.aptitud]||"", x.restricciones||"", x.centro||"", VS_OCUP_DROGAS_LABEL[x.drogasEstado]||"No realizado", x.drogasFecha?fmtDate(x.drogasFecha):"", VS_OCUP_DROGAS_RES_LABEL[x.drogasResultado]||"", x.drogasVencimiento?fmtDate(x.drogasVencimiento):"", x.obs||""]; })],
+    ["Exámenes ocupacionales", ["RUT","Nombre","Tipo de examen","Fecha del examen","Factores evaluados","Vencimiento","Aptitud","Resultado psicosensotécnico","Restricciones","Centro","Examen de drogas","Fecha drogas","Resultado drogas","Vencimiento drogas","Observaciones"],
+      (CACHE.vsExamenesOcup||[]).slice().sort((a,b)=>String(b.fechaExamen||"").localeCompare(String(a.fechaExamen||""))).map(x=>{ const e = vsOcupEstado(x); return [rut(x.trabajadorId), nom(x.trabajadorId), VS_OCUP_TIPO_LABEL[x.tipo]||"", x.fechaExamen?fmtDate(x.fechaExamen):"", vsOcupFactoresTxt(x), (x.tipo==="drogas"?(x.drogasVencimiento?fmtDate(x.drogasVencimiento):""):(e.vence?fmtDate(e.vence):"")), VS_APTITUD_LABEL[x.aptitud]||"", VS_PSICO_RES_LABEL[x.psicoResultado]||"", x.restricciones||"", x.centro||"", VS_OCUP_DROGAS_LABEL[x.drogasEstado]||"No realizado", x.drogasFecha?fmtDate(x.drogasFecha):"", VS_OCUP_DROGAS_RES_LABEL[x.drogasResultado]||"", x.drogasVencimiento?fmtDate(x.drogasVencimiento):"", x.obs||""]; })],
     ["Cambios de puesto", ["Fecha","Protocolo","RUT","Nombre","Cargo anterior","Área anterior","Cargo nuevo","Área nueva","Decisión","Observaciones","Registrado por","Conservar hasta"],
       (CACHE.vsMovimientos||[]).filter(x=>ok(x.protocoloId)).map(x=>[x.fecha?fmtDate(x.fecha):"", protoName(x.protocoloId), rut(x.trabajadorId), nom(x.trabajadorId), x.cargoAnterior||"", x.areaAnteriorId?areaName(x.areaAnteriorId):"", x.cargoNuevo||"", x.areaNuevaId?areaName(x.areaNuevaId):"", VS_DECISION_LABEL[x.decision]||"", x.obs||"", x.usuario||"", vsConservarHasta(x.fecha, x.protocoloId)])],
   ];
@@ -19830,8 +19831,14 @@ on(vsEl("fiscPdfBtn"), "click", vsInformeFiscalizacionPdf);
 /* --- Exámenes ocupacionales y preocupacionales (control por trabajador) ---
    Store "vsExamenesOcup": trabajadorId, tipo, factores[], factorOtro, fechaExamen, vigenciaMeses (solo ayuda),
    fechaVencimiento, aptitud, restricciones, centro, drogasEstado/drogasFecha/drogasResultado/drogasVencimiento,
-   archivo del informe y obs. Solo fechas y aptitud; del examen de drogas solo la categoría del resultado. */
-const VS_OCUP_TIPO_LABEL = {pre:"Preocupacional", ocupacional:"Ocupacional", otro:"Otro"};
+   archivo del informe y obs. Solo fechas y aptitud; del examen de drogas solo la categoría del resultado.
+   Tipos «psico» (psicosensotécnico: psicoResultado aprobado/observaciones/reprobado, fechaVencimiento) y
+   «drogas» (examen de drogas aparte: reutiliza los campos drogas*; su vencimiento es drogasVencimiento)
+   tienen su propio vigente: no reemplazan al examen ocupacional. El resultado de drogas hecho junto con el
+   examen principal puede llevar su propio archivo (drogasArchivoNombre/drogasArchivoData). */
+const VS_OCUP_TIPO_LABEL = {pre:"Preocupacional", ocupacional:"Ocupacional", otro:"Otro", psico:"Psicosensotécnico", drogas:"Examen de drogas"};
+const VS_PSICO_RES_LABEL = {aprobado:"Aprobado", observaciones:"Con observaciones", reprobado:"Reprobado"};
+const VS_PSICO_RES_PILL = {aprobado:"bajo", observaciones:"medio", reprobado:"critico"};
 const VS_OCUP_DROGAS_LABEL = {si:"Realizado", no:"No realizado", pendiente:"Pendiente"};
 const VS_OCUP_DROGAS_RES_LABEL = {negativo:"Negativo", positivo:"Positivo", pendiente:"Pendiente"};
 const VS_OCUP_DROGAS_RES_PILL = {negativo:"bajo", positivo:"critico", pendiente:"pendiente"};
@@ -19855,43 +19862,77 @@ function vsOcupDrogasAtencion(x){
   if(x.drogasEstado==="pendiente" || x.drogasResultado==="positivo" || x.drogasResultado==="pendiente") return true;
   return !!(x.drogasEstado==="si" && x.drogasVencimiento && daysUntil(x.drogasVencimiento)<0);
 }
-/* Examen vigente por trabajador = el más reciente por fecha de examen; los demás son historial. */
-function vsOcupVigentes(){
+/* Tres categorías con su propio vigente por trabajador (el más reciente de cada una):
+   examen principal (pre/ocupacional/otro), psicosensotécnico y drogas. El de drogas
+   puede venir dentro de un examen principal o registrado aparte (tipo "drogas"). */
+function vsOcupCategoria(tipo){ return tipo==="psico" ? "psico" : tipo==="drogas" ? "drogas" : "principal"; }
+function vsOcupUltimosPor(filtro, fecha){
   const m = new Map();
-  (CACHE.vsExamenesOcup||[]).slice().sort((a,b)=>String(a.fechaExamen||"").localeCompare(String(b.fechaExamen||"")) || String(a.id).localeCompare(String(b.id))).forEach(x=>m.set(x.trabajadorId, x));
+  (CACHE.vsExamenesOcup||[]).filter(filtro).sort((a,b)=>String(fecha(a)||"").localeCompare(String(fecha(b)||"")) || String(a.id).localeCompare(String(b.id))).forEach(x=>m.set(x.trabajadorId, x));
   return m;
 }
+/* Examen vigente por trabajador = el más reciente por fecha de examen (solo pre/ocupacional/otro); los demás son historial. */
+function vsOcupVigentes(){ return vsOcupUltimosPor(x=>vsOcupCategoria(x.tipo)==="principal", x=>x.fechaExamen); }
+function vsOcupPsicoVigentes(){ return vsOcupUltimosPor(x=>x.tipo==="psico", x=>x.fechaExamen); }
+function vsOcupDrogasUltimos(){ return vsOcupUltimosPor(x=>x.drogasEstado==="si" || x.drogasEstado==="pendiente", x=>x.drogasFecha||x.fechaExamen); }
+function vsOcupPsicoAtencion(x){ const s = vsOcupEstado(x).sem; return x.psicoResultado==="reprobado" || x.psicoResultado==="observaciones" || s==="vencido" || s==="por_vencer"; }
+function vsOcupDrogasArchivo(x){ return x.tipo==="drogas" ? {data:x.archivoData, nombre:x.archivoNombre} : {data:x.drogasArchivoData, nombre:x.drogasArchivoNombre}; }
+function vsOcupArchivoLink(data, nombre, txt){ return data ? `<a href="${data}" download="${incEsc(nombre||"archivo")}" class="subtle-btn" title="${incEsc(nombre||"")}">${txt||"📎 Descargar"}</a>` : ""; }
 function vsOcupResumen(){
-  const vig = vsOcupVigentes();
-  const r = {total:0, conExamen:0, vigentes:0, porVencer:0, vencidos:0, sinVenc:0, noAptos:0, restricciones:0, drogasAtencion:0, sinExamen:0};
+  const vig = vsOcupVigentes(), psi = vsOcupPsicoVigentes(), dro = vsOcupDrogasUltimos();
+  const r = {total:0, conExamen:0, vigentes:0, porVencer:0, vencidos:0, sinVenc:0, noAptos:0, restricciones:0, drogasAtencion:0, sinExamen:0, conPsico:0, psicoAtencion:0, psicoVencidos:0, psicoPorVencer:0, psicoReprobados:0};
   (CACHE.trabajadores||[]).forEach(t=>{
     r.total++;
+    const d = dro.get(t.id); if(d && vsOcupDrogasAtencion(d)) r.drogasAtencion++;
+    const p = psi.get(t.id);
+    if(p){
+      r.conPsico++;
+      const s = vsOcupEstado(p).sem;
+      if(s==="vencido") r.psicoVencidos++; else if(s==="por_vencer") r.psicoPorVencer++;
+      if(p.psicoResultado==="reprobado") r.psicoReprobados++;
+      if(vsOcupPsicoAtencion(p)) r.psicoAtencion++;
+    }
     const x = vig.get(t.id);
     if(!x){ r.sinExamen++; return; }
     r.conExamen++;
     const e = vsOcupEstado(x);
     if(e.sem==="vencido") r.vencidos++; else if(e.sem==="por_vencer") r.porVencer++; else if(e.sem==="vigente") r.vigentes++; else r.sinVenc++;
     if(x.aptitud==="no_apto") r.noAptos++; else if(x.aptitud==="restricciones") r.restricciones++;
-    if(vsOcupDrogasAtencion(x)) r.drogasAtencion++;
   });
   return r;
 }
 function vsOcupFilas(){
-  const vig = vsOcupVigentes();
-  const q = matrizNorm(vsEl("ocBuscar").value), area = vsEl("ocArea").value, tipo = vsEl("ocTipo").value, fv = vsEl("ocVig").value, fa = vsEl("ocApt").value, fd = vsEl("ocDrogas").value;
+  const vig = vsOcupVigentes(), psi = vsOcupPsicoVigentes(), dro = vsOcupDrogasUltimos();
+  const q = matrizNorm(vsEl("ocBuscar").value), area = vsEl("ocArea").value, tipo = vsEl("ocTipo").value, fv = vsEl("ocVig").value, fa = vsEl("ocApt").value, fd = vsEl("ocDrogas").value, fp = vsEl("ocPsico").value;
   return (CACHE.trabajadores||[]).map(t=>{
     const x = vig.get(t.id) || null;
-    return {t, x, est: x ? vsOcupEstado(x) : null, sem: x ? vsOcupEstado(x).sem : "sin_examen"};
+    return {t, x, est: x ? vsOcupEstado(x) : null, sem: x ? vsOcupEstado(x).sem : "sin_examen", psico: psi.get(t.id) || null, dg: dro.get(t.id) || null};
   }).filter(f=>
     (!area || f.t.areaId===area) &&
     (!q || matrizNorm([f.t.nombre, f.t.rut, f.t.cargo, f.x ? (f.x.factores||[]).concat(f.x.factorOtro||"").join(" ") : ""].join(" ")).includes(q)) &&
     (!tipo || (f.x && f.x.tipo===tipo)) &&
     (!fv || f.sem===fv) &&
     (!fa || (f.x && f.x.aptitud===fa)) &&
-    (!fd || (fd==="atencion" ? (f.x && vsOcupDrogasAtencion(f.x)) : fd==="negativo" ? (f.x && f.x.drogasEstado==="si" && f.x.drogasResultado==="negativo" && !vsOcupDrogasAtencion(f.x)) : (!f.x || f.x.drogasEstado==="no" || !f.x.drogasEstado)))
+    (!fd || (fd==="atencion" ? (f.dg && vsOcupDrogasAtencion(f.dg)) : fd==="negativo" ? (f.dg && f.dg.drogasEstado==="si" && f.dg.drogasResultado==="negativo" && !vsOcupDrogasAtencion(f.dg)) : !f.dg)) &&
+    (!fp || (fp==="atencion" ? (f.psico && vsOcupPsicoAtencion(f.psico)) : fp==="vigente" ? (f.psico && !vsOcupPsicoAtencion(f.psico)) : !f.psico))
   ).sort((a,b)=> (VS_OCUP_SEM_ORDEN[a.sem]-VS_OCUP_SEM_ORDEN[b.sem]) || String(a.t.nombre).localeCompare(String(b.t.nombre)));
 }
 function vsOcupFactoresTxt(x){ return (x.factores||[]).concat(x.factorOtro ? [x.factorOtro] : []).join(", ") || "—"; }
+function vsOcupVenceHtml(vence){
+  if(!vence) return "";
+  const d = daysUntil(vence);
+  return ` · vence ${fmtDate(vence)}${d<0?' <span class="pill vencido">vencido</span>':d<=VS_OCUP_DIAS_ALERTA?' <span class="pill proximo">por vencer</span>':""}`;
+}
+function vsOcupDrogasHtml(dg){
+  if(!dg) return '<span class="kv">No realizado</span>';
+  if(dg.drogasEstado==="pendiente") return '<span class="pill proximo">Pendiente</span>'+(dg.drogasFecha?`<div class="kv">${fmtDate(dg.drogasFecha)}</div>`:"");
+  const a = vsOcupDrogasArchivo(dg);
+  return `<span class="pill ${VS_OCUP_DROGAS_RES_PILL[dg.drogasResultado]||"pendiente"}">${VS_OCUP_DROGAS_RES_LABEL[dg.drogasResultado]||"—"}</span><div class="kv">${dg.drogasFecha?fmtDate(dg.drogasFecha):""}${vsOcupVenceHtml(dg.drogasVencimiento)}</div>${a.data?`<div>${vsOcupArchivoLink(a.data, a.nombre)}</div>`:""}`;
+}
+function vsOcupPsicoHtml(p){
+  if(!p) return '<span class="kv">Sin registro</span>';
+  return `<span class="pill ${VS_PSICO_RES_PILL[p.psicoResultado]||"pendiente"}">${VS_PSICO_RES_LABEL[p.psicoResultado]||"—"}</span><div class="kv">${fmtDate(p.fechaExamen)}${vsOcupVenceHtml(vsOcupVence(p))}</div>${p.archivoData?`<div>${vsOcupArchivoLink(p.archivoData, p.archivoNombre)}</div>`:""}`;
+}
 function renderVsOcup(){
   const r = vsOcupResumen();
   vsEl("vsOcupTiles").innerHTML = [
@@ -19900,38 +19941,37 @@ function renderVsOcup(){
     tile("Vencidos", r.vencidos, "examen ocupacional vencido", null, "alert", "var(--s1)"),
     tile("No aptos o con restricciones", r.noAptos+r.restricciones, r.noAptos+" no apto(s) · "+r.restricciones+" con restricciones", null, "alert", "var(--s1)"),
     tile("Drogas por atender", r.drogasAtencion, "pendientes, positivos o vencidos", null, "document", "var(--s1)"),
+    tile("Psicosensotécnico por atender", r.psicoAtencion, r.psicoVencidos+" vencido(s) · "+r.psicoPorVencer+" por vencer · "+r.psicoReprobados+" reprobado(s)", null, "alert", "var(--s1)"),
     tile("Sin examen registrado", r.sinExamen, "de "+r.total+" trabajadores", null, "people", "var(--s1)"),
   ].join("");
   const filas = vsOcupFilas(), tope = 400;
   vsEl("ocConteo").textContent = r.total ? `${filas.length} de ${r.total} trabajador(es)${filas.length>tope?` (se muestran los primeros ${tope})`:""}` : "";
-  vsEl("vsOcupTable").innerHTML = filas.slice(0, tope).map(({t, x, est, sem})=>{
+  vsEl("vsOcupTable").innerHTML = filas.slice(0, tope).map(({t, x, est, sem, psico, dg})=>{
     const cargoArea = `${incEsc(t.cargo||"—")}<div class="kv">${incEsc(areaName(t.areaId))}</div>`;
     const nombre = `<strong>${incEsc(t.nombre)}</strong><div class="kv">${incEsc(t.rut||"sin RUT")}</div>`;
-    if(!x) return `<tr><td>${nombre}</td><td>${cargoArea}</td><td colspan="5"><span class="pill vencido">Sin examen registrado</span></td><td style="white-space:nowrap;"><button class="btn secondary small" data-oc-nuevo="${t.id}">Registrar</button></td></tr>`;
     const nHist = (CACHE.vsExamenesOcup||[]).filter(e=>e.trabajadorId===t.id).length;
-    const venc = est.vence ? `${fmtDate(est.vence)}<div class="kv">${est.dias<0?`vencido hace ${-est.dias} día(s)`:`en ${est.dias} día(s)`}</div>` : '<span class="kv">Sin fecha</span>';
-    const apt = `<span class="pill ${VS_APTITUD_PILL[x.aptitud]||"pendiente"}">${VS_APTITUD_LABEL[x.aptitud]||"—"}</span>${x.restricciones?`<div class="kv">${incEsc(x.restricciones)}</div>`:""}`;
-    const dg = x.drogasEstado==="si"
-      ? `<span class="pill ${VS_OCUP_DROGAS_RES_PILL[x.drogasResultado]||"pendiente"}">${VS_OCUP_DROGAS_RES_LABEL[x.drogasResultado]||"—"}</span><div class="kv">${x.drogasFecha?fmtDate(x.drogasFecha):""}${x.drogasVencimiento?` · vence ${fmtDate(x.drogasVencimiento)}${daysUntil(x.drogasVencimiento)<0?" (vencido)":""}`:""}</div>`
-      : x.drogasEstado==="pendiente" ? '<span class="pill proximo">Pendiente</span>' : '<span class="kv">No realizado</span>';
-    return `<tr>
-      <td>${nombre}</td><td>${cargoArea}</td>
-      <td>${VS_OCUP_TIPO_LABEL[x.tipo]||"—"}<div class="kv">${fmtDate(x.fechaExamen)}${x.centro?" · "+incEsc(x.centro):""}</div></td>
+    const acciones = `<td style="white-space:nowrap;"><button class="btn secondary small" data-oc-nuevo="${t.id}">Registrar</button>${nHist?` <button class="btn secondary small" data-oc-hist="${t.id}">Historial (${nHist})</button>`:""}</td>`;
+    let principal;
+    if(!x) principal = `<td colspan="4"><span class="pill vencido">Sin examen ocupacional registrado</span></td>`;
+    else {
+      const venc = est.vence ? `${fmtDate(est.vence)}<div class="kv">${est.dias<0?`vencido hace ${-est.dias} día(s)`:`en ${est.dias} día(s)`}</div>` : '<span class="kv">Sin fecha</span>';
+      const apt = `<span class="pill ${VS_APTITUD_PILL[x.aptitud]||"pendiente"}">${VS_APTITUD_LABEL[x.aptitud]||"—"}</span>${x.restricciones?`<div class="kv">${incEsc(x.restricciones)}</div>`:""}`;
+      principal = `<td>${VS_OCUP_TIPO_LABEL[x.tipo]||"—"}<div class="kv">${fmtDate(x.fechaExamen)}${x.centro?" · "+incEsc(x.centro):""}</div>${x.archivoData?`<div>${vsOcupArchivoLink(x.archivoData, x.archivoNombre, "📎 Informe")}</div>`:""}</td>
       <td>${incEsc(vsOcupFactoresTxt(x))}</td>
       <td><span class="vs-sem ${sem==="sin_vencimiento"?"sin_dato":sem}"></span><span class="pill ${VS_EVAL_VIG_PILL[sem==="vencido"?"vencida":sem]||"pendiente"}">${VS_EVAL_VIG_LABEL[sem==="vencido"?"vencida":sem]||""}</span><div>${venc}</div></td>
-      <td>${apt}</td><td>${dg}</td>
-      <td style="white-space:nowrap;"><button class="btn secondary small" data-oc-nuevo="${t.id}">Registrar</button> <button class="btn secondary small" data-oc-hist="${t.id}">Historial (${nHist})</button></td>
-    </tr>`;
-  }).join("") || `<tr><td class="empty" colspan="8">${r.total ? "Ningún trabajador coincide con los filtros" : "No hay trabajadores cargados (Configuración → Trabajadores)"}</td></tr>`;
+      <td>${apt}</td>`;
+    }
+    return `<tr><td>${nombre}</td><td>${cargoArea}</td>${principal}<td>${vsOcupDrogasHtml(dg)}</td><td>${vsOcupPsicoHtml(psico)}</td>${acciones}</tr>`;
+  }).join("") || `<tr><td class="empty" colspan="9">${r.total ? "Ningún trabajador coincide con los filtros" : "No hay trabajadores cargados (Configuración → Trabajadores)"}</td></tr>`;
 }
 ["ocBuscar"].forEach(id=>on(vsEl(id), "input", renderVsOcup));
-["ocArea","ocTipo","ocVig","ocApt","ocDrogas"].forEach(id=>on(vsEl(id), "change", renderVsOcup));
+["ocArea","ocTipo","ocVig","ocApt","ocDrogas","ocPsico"].forEach(id=>on(vsEl(id), "change", renderVsOcup));
 on(vsEl("ocNuevoBtn"), "click", ()=>vsOcupModal(""));
 on(vsEl("vsOcupTable"), "click", (e)=>{
   const n = e.target.closest("[data-oc-nuevo]"); if(n){ vsOcupModal(n.dataset.ocNuevo); return; }
   const h = e.target.closest("[data-oc-hist]"); if(h) vsOcupHistorial(h.dataset.ocHist);
 });
-function vsOcupModal(trabajadorId, examenId){
+function vsOcupModal(trabajadorId, examenId, tipoInicial){
   const ed = examenId ? (CACHE.vsExamenesOcup||[]).find(x=>x.id===examenId) : null;
   const tid = ed ? ed.trabajadorId : trabajadorId;
   const trabs = (CACHE.trabajadores||[]).slice().sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre)));
@@ -19939,41 +19979,61 @@ function vsOcupModal(trabajadorId, examenId){
   const factores = vsOcupFactoresSugeridos(), marcados = new Set(ed ? (ed.factores||[]) : []);
   const extra = (ed ? (ed.factores||[]) : []).filter(f=>!factores.includes(f));
   const opt = (obj, v) => Object.keys(obj).map(k=>`<option value="${k}"${v===k?" selected":""}>${obj[k]}</option>`).join("");
+  const tipo0 = ed ? (ed.tipo||"ocupacional") : (tipoInicial||"pre");
+  const esDrogasSolo = ed && ed.tipo==="drogas";
   openModal(`
-    <h3>${ed ? "Editar examen" : "Registrar examen ocupacional o preocupacional"}</h3>
-    <div class="kv">Registre solo fechas y aptitud; no ingrese diagnósticos. Del examen de drogas solo la categoría del resultado.</div>
+    <h3 id="ocmTitulo">${ed ? "Editar examen" : "Registrar examen"}</h3>
+    <div class="kv">Registre solo fechas, aptitud y resultado; no ingrese diagnósticos. Del examen de drogas solo la categoría del resultado.</div>
     <div class="form-grid" style="margin-top:8px;">
       <div style="grid-column:1/-1;"><label>Trabajador</label>
         <input id="ocmFiltro" placeholder="Escriba para buscar por nombre o RUT" style="margin-bottom:4px;">
         <select id="ocmTrab"><option value="">Seleccione...</option>${trabs.map(t=>`<option value="${t.id}"${t.id===tid?" selected":""}>${incEsc(t.nombre)}${t.rut?" — "+incEsc(t.rut):""}${t.cargo?" — "+incEsc(t.cargo):""}</option>`).join("")}</select></div>
-      <div><label>Tipo de examen</label><select id="ocmTipo">${opt(VS_OCUP_TIPO_LABEL, ed?ed.tipo:"pre")}</select></div>
+      <div><label>Tipo de examen</label><select id="ocmTipo"${ed?" disabled":""}>${opt(VS_OCUP_TIPO_LABEL, tipo0)}</select></div>
       <div><label>Fecha del examen</label><input type="date" id="ocmFecha" value="${incEsc(ed?ed.fechaExamen||"":"")}"></div>
       <div><label>Vigencia (meses, ayuda opcional)</label><input type="number" min="1" max="120" id="ocmMeses" value="${ed&&+ed.vigenciaMeses>0?ed.vigenciaMeses:""}" placeholder="Calcula el vencimiento"></div>
-      <div><label>Fecha de vencimiento</label><input type="date" id="ocmVence" value="${incEsc(ed?ed.fechaVencimiento||"":"")}"></div>
-      <div><label>Aptitud</label><select id="ocmApt"><option value="">Seleccione...</option>${opt(VS_APTITUD_LABEL, ed?ed.aptitud:"")}</select></div>
+      <div><label>Fecha de vencimiento</label><input type="date" id="ocmVence" value="${incEsc(ed?(esDrogasSolo?ed.drogasVencimiento||"":ed.fechaVencimiento||""):"")}"></div>
+      <div data-ocm-sec="principal"><label>Aptitud</label><select id="ocmApt"><option value="">Seleccione...</option>${opt(VS_APTITUD_LABEL, ed?ed.aptitud:"")}</select></div>
+      <div data-ocm-sec="psico"><label>Resultado del psicosensotécnico</label><select id="ocmPsicoRes"><option value="">Seleccione...</option>${opt(VS_PSICO_RES_LABEL, ed?ed.psicoResultado:"")}</select></div>
+      <div data-ocm-sec="drogas"><label>Resultado del examen de drogas</label><select id="ocmDrSoloRes"><option value="">Seleccione...</option>${opt(VS_OCUP_DROGAS_RES_LABEL, esDrogasSolo?ed.drogasResultado:"")}</select></div>
       <div><label>Centro u organismo que lo realizó (opcional)</label><input id="ocmCentro" value="${incEsc(ed?ed.centro||"":"")}" placeholder="Mutualidad, clínica..."></div>
     </div>
-    <label style="margin-top:8px;">Factores de riesgo evaluados</label>
-    <div style="display:flex;flex-wrap:wrap;gap:6px 16px;border:1px solid var(--grid);border-radius:6px;padding:8px 10px;">
-      ${factores.concat(extra).map((f,i)=>`<label style="display:flex;gap:6px;align-items:center;font-weight:400;"><input type="checkbox" data-ocm-factor="${incEsc(f)}" style="width:auto;min-height:auto;"${marcados.has(f)?" checked":""}> ${incEsc(f)}</label>`).join("")}
+    <div data-ocm-sec="principal">
+      <label style="margin-top:8px;">Factores de riesgo evaluados</label>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 16px;border:1px solid var(--grid);border-radius:6px;padding:8px 10px;">
+        ${factores.concat(extra).map(f=>`<label style="display:flex;gap:6px;align-items:center;font-weight:400;"><input type="checkbox" data-ocm-factor="${incEsc(f)}" style="width:auto;min-height:auto;"${marcados.has(f)?" checked":""}> ${incEsc(f)}</label>`).join("")}
+      </div>
+      <input id="ocmFactorOtro" value="${incEsc(ed?ed.factorOtro||"":"")}" placeholder="Otro factor de riesgo (opcional)" style="margin-top:6px;">
     </div>
-    <input id="ocmFactorOtro" value="${incEsc(ed?ed.factorOtro||"":"")}" placeholder="Otro factor de riesgo (opcional)" style="margin-top:6px;">
-    <label style="margin-top:8px;">Restricciones o indicaciones (obligatorio si la aptitud es «Con restricciones»)</label>
+    <label style="margin-top:8px;" id="ocmRestrLbl">Restricciones o indicaciones (obligatorio si la aptitud es «Con restricciones»)</label>
     <textarea id="ocmRestr" placeholder="Restricciones laborales indicadas">${incEsc(ed?ed.restricciones||"":"")}</textarea>
-    <h4 style="margin:12px 0 4px;">Examen de drogas</h4>
-    <div class="form-grid">
-      <div><label>Estado</label><select id="ocmDrEstado">${opt(VS_OCUP_DROGAS_LABEL, ed?(ed.drogasEstado||"no"):"no")}</select></div>
-      <div><label>Fecha</label><input type="date" id="ocmDrFecha" value="${incEsc(ed?ed.drogasFecha||"":"")}"></div>
-      <div><label>Resultado</label><select id="ocmDrRes"><option value="">Seleccione...</option>${opt(VS_OCUP_DROGAS_RES_LABEL, ed?ed.drogasResultado:"")}</select></div>
-      <div><label>Vencimiento (opcional)</label><input type="date" id="ocmDrVence" value="${incEsc(ed?ed.drogasVencimiento||"":"")}"></div>
+    <div data-ocm-sec="principal">
+      <h4 style="margin:12px 0 4px;">Examen de drogas (si se hizo junto con este examen)</h4>
+      <div class="form-grid">
+        <div><label>Estado</label><select id="ocmDrEstado">${opt(VS_OCUP_DROGAS_LABEL, ed&&!esDrogasSolo?(ed.drogasEstado||"no"):"no")}</select></div>
+        <div><label>Fecha</label><input type="date" id="ocmDrFecha" value="${incEsc(ed&&!esDrogasSolo?ed.drogasFecha||"":"")}"></div>
+        <div><label>Resultado</label><select id="ocmDrRes"><option value="">Seleccione...</option>${opt(VS_OCUP_DROGAS_RES_LABEL, ed&&!esDrogasSolo?ed.drogasResultado:"")}</select></div>
+        <div><label>Vencimiento (opcional)</label><input type="date" id="ocmDrVence" value="${incEsc(ed&&!esDrogasSolo?ed.drogasVencimiento||"":"")}"></div>
+        <div style="grid-column:1/-1;"><label>Resultado de drogas adjunto (opcional)</label><input type="file" id="ocmDrArchivo" accept="image/*,.pdf">
+          ${ed&&ed.drogasArchivoNombre?`<div class="kv">Se conserva el resultado actual (${incEsc(ed.drogasArchivoNombre)}) si no sube otro.</div>`:""}</div>
+      </div>
     </div>
     <div class="form-grid" style="margin-top:8px;">
-      <div><label>Informe adjunto (opcional)</label><input type="file" id="ocmArchivo" accept="image/*,.pdf,.doc,.docx"></div>
+      <div><label id="ocmArchivoLbl">Informe adjunto (opcional)</label><input type="file" id="ocmArchivo" accept="image/*,.pdf,.doc,.docx"></div>
       <div><label>Observaciones (opcional)</label><input id="ocmObs" value="${incEsc(ed?ed.obs||"":"")}"></div>
     </div>
-    ${ed&&ed.archivoNombre?`<div class="kv">Se conserva el informe actual (${incEsc(ed.archivoNombre)}) si no sube otro.</div>`:""}
+    ${ed&&ed.archivoNombre?`<div class="kv">Se conserva el archivo actual (${incEsc(ed.archivoNombre)}) si no sube otro.</div>`:""}
     <div class="toolbar" style="margin-top:12px;"><button class="btn" id="ocmGuardarBtn" type="button">${ed?"Guardar cambios":"Guardar examen"}</button><button class="btn secondary" id="ocmCancelarBtn" type="button">Cancelar</button></div>
   `, {wide:true});
+  const ARCHIVO_LBL = {principal:"Informe del examen adjunto (opcional)", psico:"Certificado del psicosensotécnico adjunto (opcional)", drogas:"Resultado del examen de drogas adjunto (opcional)"};
+  const TITULO = {principal:"Registrar examen ocupacional o preocupacional", psico:"Registrar psicosensotécnico", drogas:"Registrar examen de drogas"};
+  const aplicarTipo = ()=>{
+    const sec = vsOcupCategoria(vsEl("ocmTipo").value);
+    document.querySelectorAll("#modalBody [data-ocm-sec]").forEach(el=>{ el.style.display = el.dataset.ocmSec===sec ? "" : "none"; });
+    vsEl("ocmRestrLbl").textContent = sec==="psico" ? "Restricciones u observaciones (obligatorio si el resultado es «Con observaciones»)" : sec==="drogas" ? "Indicaciones (opcional)" : "Restricciones o indicaciones (obligatorio si la aptitud es «Con restricciones»)";
+    vsEl("ocmArchivoLbl").textContent = ARCHIVO_LBL[sec];
+    if(!ed) vsEl("ocmTitulo").textContent = TITULO[sec];
+  };
+  on(vsEl("ocmTipo"), "change", aplicarTipo); aplicarTipo();
   on(vsEl("ocmCancelarBtn"), "click", closeModal);
   on(vsEl("ocmFiltro"), "input", ()=>{
     const q = matrizNorm(vsEl("ocmFiltro").value);
@@ -19984,30 +20044,52 @@ function vsOcupModal(trabajadorId, examenId){
   const recalc = ()=>{ const m = parseInt(vsEl("ocmMeses").value, 10), f = vsEl("ocmFecha").value; if(m>0 && f) vsEl("ocmVence").value = vsIso(addMonths(f, m)); };
   on(vsEl("ocmMeses"), "input", recalc); on(vsEl("ocmFecha"), "change", recalc);
   on(vsEl("ocmGuardarBtn"), "click", async ()=>{
-    const trab = vsEl("ocmTrab").value, fecha = vsEl("ocmFecha").value, apt = vsEl("ocmApt").value;
-    const fs = Array.from(document.querySelectorAll("#modalBody [data-ocm-factor]:checked")).map(c=>c.dataset.ocmFactor);
-    const otro = vsEl("ocmFactorOtro").value.trim(), restr = vsEl("ocmRestr").value.trim();
-    const vence = vsEl("ocmVence").value, meses = parseInt(vsEl("ocmMeses").value, 10) || 0;
-    const drE = vsEl("ocmDrEstado").value; let drF = vsEl("ocmDrFecha").value, drR = vsEl("ocmDrRes").value, drV = vsEl("ocmDrVence").value;
-    if(!trab || !fecha || !apt){ alert("Complete el trabajador, la fecha del examen y la aptitud."); return; }
-    if(!fs.length && !otro){ alert("Indique al menos un factor de riesgo evaluado."); return; }
-    if(apt==="restricciones" && !restr){ alert("Con restricciones: indique las restricciones o indicaciones."); return; }
+    const tipo = vsEl("ocmTipo").value, sec = vsOcupCategoria(tipo);
+    const trab = vsEl("ocmTrab").value, fecha = vsEl("ocmFecha").value;
+    const vence = vsEl("ocmVence").value, meses = parseInt(vsEl("ocmMeses").value, 10) || 0, restr = vsEl("ocmRestr").value.trim();
+    if(!trab || !fecha){ alert("Complete el trabajador y la fecha del examen."); return; }
     if(vence && vence <= fecha){ alert("El vencimiento debe ser posterior a la fecha del examen."); return; }
-    if(drE==="si"){
-      if(!drF || (drR!=="negativo" && drR!=="positivo")){ alert("Examen de drogas realizado: indique la fecha y el resultado (negativo o positivo). Si aún no hay resultado, marque el estado «Pendiente»."); return; }
-    } else if(drE==="pendiente"){ drR = "pendiente"; }
-    else { drF = ""; drR = ""; drV = ""; }
-    if(drV && drF && drV <= drF){ alert("El vencimiento del examen de drogas debe ser posterior a su fecha."); return; }
     const file = vsEl("ocmArchivo").files[0];
-    if(file && file.size > 6*1024*1024){ alert("El informe supera los 6 MB. Suba una versión más liviana."); return; }
-    const rec = Object.assign({}, ed || {}, {
-      id: ed ? ed.id : uid(), trabajadorId: trab, tipo: vsEl("ocmTipo").value, factores: fs, factorOtro: otro,
-      fechaExamen: fecha, vigenciaMeses: meses||"", fechaVencimiento: vence, aptitud: apt, restricciones: restr,
-      centro: vsEl("ocmCentro").value.trim(), drogasEstado: drE, drogasFecha: drF, drogasResultado: drR, drogasVencimiento: drV,
-      obs: vsEl("ocmObs").value.trim(),
+    if(file && file.size > 6*1024*1024){ alert("El archivo supera los 6 MB. Suba una versión más liviana."); return; }
+    const base = {
+      id: ed ? ed.id : uid(), trabajadorId: trab, tipo, fechaExamen: fecha, vigenciaMeses: meses||"",
+      centro: vsEl("ocmCentro").value.trim(), obs: vsEl("ocmObs").value.trim(), restricciones: restr,
       archivoNombre: file ? file.name : (ed ? ed.archivoNombre||null : null),
       archivoData: file ? await readFileAsDataUrl(file) : (ed ? ed.archivoData||null : null),
-    });
+    };
+    let rec;
+    if(sec==="psico"){
+      const res = vsEl("ocmPsicoRes").value;
+      if(!res){ alert("Indique el resultado del psicosensotécnico."); return; }
+      if(res==="observaciones" && !restr){ alert("Con observaciones: indique las restricciones u observaciones."); return; }
+      rec = Object.assign({}, ed || {}, base, {fechaVencimiento: vence, psicoResultado: res});
+    } else if(sec==="drogas"){
+      const res = vsEl("ocmDrSoloRes").value;
+      if(!res){ alert("Indique el resultado del examen de drogas (negativo, positivo o pendiente)."); return; }
+      rec = Object.assign({}, ed || {}, base, {fechaVencimiento: "", drogasEstado: res==="pendiente" ? "pendiente" : "si", drogasFecha: fecha, drogasResultado: res, drogasVencimiento: vence});
+    } else {
+      const apt = vsEl("ocmApt").value;
+      const fs = Array.from(document.querySelectorAll("#modalBody [data-ocm-factor]:checked")).map(c=>c.dataset.ocmFactor);
+      const otro = vsEl("ocmFactorOtro").value.trim();
+      const drE = vsEl("ocmDrEstado").value; let drF = vsEl("ocmDrFecha").value, drR = vsEl("ocmDrRes").value, drV = vsEl("ocmDrVence").value;
+      if(!apt){ alert("Indique la aptitud."); return; }
+      if(!fs.length && !otro){ alert("Indique al menos un factor de riesgo evaluado."); return; }
+      if(apt==="restricciones" && !restr){ alert("Con restricciones: indique las restricciones o indicaciones."); return; }
+      if(drE==="si"){
+        if(!drF || (drR!=="negativo" && drR!=="positivo")){ alert("Examen de drogas realizado: indique la fecha y el resultado (negativo o positivo). Si aún no hay resultado, marque el estado «Pendiente»."); return; }
+      } else if(drE==="pendiente"){ drR = "pendiente"; }
+      else { drF = ""; drR = ""; drV = ""; }
+      if(drV && drF && drV <= drF){ alert("El vencimiento del examen de drogas debe ser posterior a su fecha."); return; }
+      const drFile = vsEl("ocmDrArchivo").files[0];
+      if(drFile && drFile.size > 6*1024*1024){ alert("El resultado de drogas supera los 6 MB. Suba una versión más liviana."); return; }
+      const conDrogas = drE !== "no";
+      rec = Object.assign({}, ed || {}, base, {
+        factores: fs, factorOtro: otro, fechaVencimiento: vence, aptitud: apt,
+        drogasEstado: drE, drogasFecha: drF, drogasResultado: drR, drogasVencimiento: drV,
+        drogasArchivoNombre: !conDrogas ? null : drFile ? drFile.name : (ed ? ed.drogasArchivoNombre||null : null),
+        drogasArchivoData: !conDrogas ? null : drFile ? await readFileAsDataUrl(drFile) : (ed ? ed.drogasArchivoData||null : null),
+      });
+    }
     await put("vsExamenesOcup", rec);
     await loadCache();
     closeModal(); vsRefrescarTodo();
@@ -20020,13 +20102,18 @@ function vsOcupHistorial(trabajadorId){
     <h3>Historial de exámenes — ${incEsc(t.nombre)}</h3>
     <div class="kv" style="margin-bottom:8px;">${incEsc(t.rut||"sin RUT")} · ${incEsc(t.cargo||"sin cargo")} · ${incEsc(areaName(t.areaId))}</div>
     <div style="overflow-x:auto;"><table>
-      <thead><tr><th>Fecha</th><th>Tipo</th><th>Factores evaluados</th><th>Vencimiento</th><th>Aptitud</th><th>Drogas</th><th>Informe</th><th></th></tr></thead>
+      <thead><tr><th>Fecha</th><th>Tipo</th><th>Factores evaluados</th><th>Vencimiento</th><th>Resultado</th><th>Drogas</th><th>Archivos</th><th></th></tr></thead>
       <tbody id="ochBody">${lista.map(x=>{
-        const e = vsOcupEstado(x);
-        return `<tr><td>${fmtDate(x.fechaExamen)}</td><td>${VS_OCUP_TIPO_LABEL[x.tipo]||"—"}</td><td>${incEsc(vsOcupFactoresTxt(x))}</td>
-        <td>${e.vence?fmtDate(e.vence):"—"}</td><td><span class="pill ${VS_APTITUD_PILL[x.aptitud]||"pendiente"}">${VS_APTITUD_LABEL[x.aptitud]||"—"}</span></td>
-        <td>${x.drogasEstado==="si"?(VS_OCUP_DROGAS_RES_LABEL[x.drogasResultado]||"—")+(x.drogasFecha?" · "+fmtDate(x.drogasFecha):""):(VS_OCUP_DROGAS_LABEL[x.drogasEstado]||"No realizado")}</td>
-        <td>${x.archivoData?`<a href="${x.archivoData}" download="${incEsc(x.archivoNombre||"Informe")}" class="subtle-btn">Descargar</a>`:'<span class="empty">Sin archivo</span>'}</td>
+        const cat = vsOcupCategoria(x.tipo), vence = cat==="drogas" ? x.drogasVencimiento : vsOcupVence(x);
+        const resultado = cat==="psico" ? `<span class="pill ${VS_PSICO_RES_PILL[x.psicoResultado]||"pendiente"}">${VS_PSICO_RES_LABEL[x.psicoResultado]||"—"}</span>`
+          : cat==="drogas" ? `<span class="pill ${VS_OCUP_DROGAS_RES_PILL[x.drogasResultado]||"pendiente"}">${VS_OCUP_DROGAS_RES_LABEL[x.drogasResultado]||"—"}</span>`
+          : `<span class="pill ${VS_APTITUD_PILL[x.aptitud]||"pendiente"}">${VS_APTITUD_LABEL[x.aptitud]||"—"}</span>`;
+        const drogas = cat!=="principal" ? "—" : x.drogasEstado==="si"?(VS_OCUP_DROGAS_RES_LABEL[x.drogasResultado]||"—")+(x.drogasFecha?" · "+fmtDate(x.drogasFecha):""):(VS_OCUP_DROGAS_LABEL[x.drogasEstado]||"No realizado");
+        const archivos = [x.archivoData ? vsOcupArchivoLink(x.archivoData, x.archivoNombre, cat==="principal"?"📎 Informe":cat==="psico"?"📎 Certificado":"📎 Resultado") : "", x.drogasArchivoData && cat==="principal" ? vsOcupArchivoLink(x.drogasArchivoData, x.drogasArchivoNombre, "📎 Drogas") : ""].filter(Boolean).join(" ");
+        return `<tr><td>${fmtDate(x.fechaExamen)}</td><td>${VS_OCUP_TIPO_LABEL[x.tipo]||"—"}</td><td>${cat==="principal"?incEsc(vsOcupFactoresTxt(x)):"—"}</td>
+        <td>${vence?fmtDate(vence):"—"}</td><td>${resultado}</td>
+        <td>${drogas}</td>
+        <td>${archivos||'<span class="empty">Sin archivo</span>'}</td>
         <td style="white-space:nowrap;"><button class="btn secondary small" data-och-edit="${x.id}">Editar</button> <button class="subtle-btn" data-och-del="${x.id}">Eliminar</button></td></tr>`;
       }).join("") || `<tr><td class="empty" colspan="8">Sin exámenes registrados</td></tr>`}</tbody>
     </table></div>
@@ -20048,20 +20135,22 @@ on(vsEl("ocExportBtn"), "click", ()=>{
   if(typeof XLSX==="undefined"){ alert("No se pudo cargar el generador de Excel (revise su conexión a internet e intente de nuevo)."); return; }
   const filas = vsOcupFilas();
   if(!filas.length){ alert("No hay trabajadores para descargar con los filtros elegidos."); return; }
-  const cab = ["RUT","Nombre","Cargo","Área","Tipo de examen","Fecha del examen","Factores evaluados","Vencimiento","Vigencia","Aptitud","Restricciones","Centro","Examen de drogas","Fecha drogas","Resultado drogas","Vencimiento drogas"];
-  const hoja1 = filas.map(({t, x, est, sem})=>[t.rut||"", t.nombre||"", t.cargo||"", areaName(t.areaId),
+  const cab = ["RUT","Nombre","Cargo","Área","Tipo de examen","Fecha del examen","Factores evaluados","Vencimiento","Vigencia","Aptitud","Restricciones","Centro","Examen de drogas","Fecha drogas","Resultado drogas","Vencimiento drogas","Psicosensotécnico (fecha)","Resultado psicosensotécnico","Vencimiento psicosensotécnico"];
+  const hoja1 = filas.map(({t, x, est, sem, psico, dg})=>[t.rut||"", t.nombre||"", t.cargo||"", areaName(t.areaId),
     x?(VS_OCUP_TIPO_LABEL[x.tipo]||""):"", x?fmtDate(x.fechaExamen):"", x?vsOcupFactoresTxt(x):"", est&&est.vence?fmtDate(est.vence):"",
     x?(VS_EVAL_VIG_LABEL[sem==="vencido"?"vencida":sem]||""):"Sin examen", x?(VS_APTITUD_LABEL[x.aptitud]||""):"", x?(x.restricciones||""):"", x?(x.centro||""):"",
-    x?(VS_OCUP_DROGAS_LABEL[x.drogasEstado]||"No realizado"):"", x&&x.drogasFecha?fmtDate(x.drogasFecha):"", x?(VS_OCUP_DROGAS_RES_LABEL[x.drogasResultado]||""):"", x&&x.drogasVencimiento?fmtDate(x.drogasVencimiento):""]);
+    dg?(VS_OCUP_DROGAS_LABEL[dg.drogasEstado]||""):"No realizado", dg&&dg.drogasFecha?fmtDate(dg.drogasFecha):"", dg?(VS_OCUP_DROGAS_RES_LABEL[dg.drogasResultado]||""):"", dg&&dg.drogasVencimiento?fmtDate(dg.drogasVencimiento):"",
+    psico?fmtDate(psico.fechaExamen):"", psico?(VS_PSICO_RES_LABEL[psico.psicoResultado]||""):"Sin registro", psico&&vsOcupVence(psico)?fmtDate(vsOcupVence(psico)):""]);
   const tr = new Map((CACHE.trabajadores||[]).map(t=>[t.id,t]));
   const hoja2 = (CACHE.vsExamenesOcup||[]).slice().sort((a,b)=>String(b.fechaExamen||"").localeCompare(String(a.fechaExamen||""))).map(x=>{
     const t = tr.get(x.trabajadorId)||{}, e = vsOcupEstado(x);
-    return [t.rut||"", t.nombre||"(trabajador eliminado)", VS_OCUP_TIPO_LABEL[x.tipo]||"", fmtDate(x.fechaExamen), vsOcupFactoresTxt(x), e.vence?fmtDate(e.vence):"", VS_APTITUD_LABEL[x.aptitud]||"", x.restricciones||"", x.centro||"",
-      VS_OCUP_DROGAS_LABEL[x.drogasEstado]||"No realizado", x.drogasFecha?fmtDate(x.drogasFecha):"", VS_OCUP_DROGAS_RES_LABEL[x.drogasResultado]||"", x.drogasVencimiento?fmtDate(x.drogasVencimiento):"", x.obs||""];
+    const cat = vsOcupCategoria(x.tipo);
+    return [t.rut||"", t.nombre||"(trabajador eliminado)", VS_OCUP_TIPO_LABEL[x.tipo]||"", fmtDate(x.fechaExamen), cat==="principal"?vsOcupFactoresTxt(x):"", cat==="drogas"?(x.drogasVencimiento?fmtDate(x.drogasVencimiento):""):(e.vence?fmtDate(e.vence):""), VS_APTITUD_LABEL[x.aptitud]||"", VS_PSICO_RES_LABEL[x.psicoResultado]||"", x.restricciones||"", x.centro||"",
+      VS_OCUP_DROGAS_LABEL[x.drogasEstado]||"No realizado", x.drogasFecha?fmtDate(x.drogasFecha):"", VS_OCUP_DROGAS_RES_LABEL[x.drogasResultado]||"", x.drogasVencimiento?fmtDate(x.drogasVencimiento):"", [x.archivoNombre, x.drogasArchivoNombre].filter(Boolean).join(" · "), x.obs||""];
   });
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([cab, ...hoja1]), "Último examen por trabajador");
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["RUT","Nombre","Tipo de examen","Fecha del examen","Factores evaluados","Vencimiento","Aptitud","Restricciones","Centro","Examen de drogas","Fecha drogas","Resultado drogas","Vencimiento drogas","Observaciones"], ...hoja2]), "Historial completo");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["RUT","Nombre","Tipo de examen","Fecha del examen","Factores evaluados","Vencimiento","Aptitud","Resultado psicosensotécnico","Restricciones","Centro","Examen de drogas","Fecha drogas","Resultado drogas","Vencimiento drogas","Archivos","Observaciones"], ...hoja2]), "Historial completo");
   const emp = (CACHE.empresa && CACHE.empresa.razonSocial) ? CACHE.empresa.razonSocial.replace(/[^a-zA-Z0-9]+/g,"_") : "Empresa";
   XLSX.writeFile(wb, `Examenes_ocupacionales_${emp}_${new Date().toISOString().slice(0,10)}.xlsx`);
 });
@@ -25427,7 +25516,9 @@ function ocupProximosVencimientos(){
   const vig = vsOcupVigentes(), vencidos = [], porVencer = [];
   (CACHE.trabajadores||[]).forEach(t=>{ const x = vig.get(t.id); if(!x) return; const e = vsOcupEstado(x); if(e.sem==="vencido") vencidos.push(e); else if(e.sem==="por_vencer") porVencer.push(e); });
   const fila = (lista, tipo)=>{ if(!lista.length) return null; const e0 = lista.slice().sort((a,b)=>a.dias-b.dias)[0]; return {tipo, desc: lista.length+" trabajador(es)", fecha: e0.vence, days: e0.dias}; };
-  return [fila(vencidos, "Exámenes ocupacionales vencidos"), fila(porVencer, "Exámenes ocupacionales por vencer")].filter(Boolean);
+  const psVenc = [], psPor = [];
+  vsOcupPsicoVigentes().forEach(p=>{ const e = vsOcupEstado(p); if(e.sem==="vencido") psVenc.push(e); else if(e.sem==="por_vencer") psPor.push(e); });
+  return [fila(vencidos, "Exámenes ocupacionales vencidos"), fila(porVencer, "Exámenes ocupacionales por vencer"), fila(psVenc, "Psicosensotécnicos vencidos"), fila(psPor, "Psicosensotécnicos por vencer")].filter(Boolean);
 }
 function datosInformeGerencia(){
   const racha = computeRachas();
