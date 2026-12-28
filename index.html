@@ -22391,8 +22391,13 @@ function renderMisProgramaCargo(){
   const usuario = typeof usuarioDeSesion==="function" ? usuarioDeSesion() : null;
   const per = usuario && usuario.nombre ? pcPersonas().find(x=>pcNorm(x.nombre)===pcNorm(usuario.nombre)) : null;
   if(!per){ wrap.innerHTML = ""; return; }
-  const hojas = pcProgramas().filter(p=>p.personaId===per.id || pcNorm(p.nombre)===pcNorm(per.nombre))
-    .sort((a,b)=>(b.anio*12+b.mes)-(a.anio*12+a.mes)).slice(0, 4);
+  /* Mes actual primero y luego los anteriores (donde quedan atrasos). Los meses futuros no se muestran, salvo el
+     más próximo cuando todavía no hay programa del mes actual ni de meses pasados. */
+  const hoy = new Date(), idxHoy = hoy.getFullYear()*12 + (hoy.getMonth()+1);
+  const propias = pcProgramas().filter(p=>p.personaId===per.id || pcNorm(p.nombre)===pcNorm(per.nombre));
+  const idx = p=>p.anio*12+p.mes;
+  let hojas = propias.filter(p=>idx(p)<=idxHoy).sort((a,b)=>idx(b)-idx(a)).slice(0, 4);
+  if(!hojas.length) hojas = propias.sort((a,b)=>idx(a)-idx(b)).slice(0, 1);
   if(!hojas.length){
     wrap.innerHTML = `<div class="desc" style="margin-bottom:12px;">Eres parte del programa por cargo (${incEsc(per.cargo||"sin cargo")}), pero todavía no tienes un programa creado.</div>`;
     return;
