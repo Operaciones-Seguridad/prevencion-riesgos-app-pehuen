@@ -5326,7 +5326,7 @@ async function seedData(force=false){
     {id:"prexor", nombre:"PREXOR", agente:"Ruido (exposición ocupacional)", periodicidadMeses:12},
     {id:"planesi", nombre:"PLANESI", agente:"Sílice", periodicidadMeses:12},
     {id:"tmert", nombre:"TMERT", agente:"Trastornos musculoesqueléticos por trabajo repetitivo", periodicidadMeses:12},
-    {id:"psicosocial", nombre:"Riesgos psicosociales", agente:"Factores psicosociales (SUSESO-ISTAS21)", periodicidadMeses:24},
+    {id:"psicosocial", nombre:"Riesgos psicosociales", agente:"Factores de riesgo psicosocial (CEAL-SM / SUSESO)", periodicidadMeses:24},
     {id:"uv", nombre:"Radiación UV", agente:"Radiación solar (trabajo en exteriores)", periodicidadMeses:12},
     {id:"hipobaria", nombre:"Hipobaria / hiperbaria", agente:"Altitud geográfica o condiciones hiperbáricas", periodicidadMeses:12},
   ];
@@ -18682,7 +18682,7 @@ const VS_PROTOCOLOS_BASE = [
   {id:"planesi", nombre:"PLANESI", agente:"Sílice", periodicidadMeses:12},
   {id:"tmert", nombre:"TMERT", agente:"Trastornos musculoesqueléticos por trabajo repetitivo", periodicidadMeses:12},
   {id:"plaguicidas", nombre:"Plaguicidas", agente:"Plaguicidas (exposición ocupacional)", periodicidadMeses:12},
-  {id:"psicosocial", nombre:"Riesgos psicosociales", agente:"Factores psicosociales (SUSESO-ISTAS21)", periodicidadMeses:24},
+  {id:"psicosocial", nombre:"Riesgos psicosociales", agente:"Factores de riesgo psicosocial (CEAL-SM / SUSESO)", periodicidadMeses:24},
   {id:"uv", nombre:"Radiación UV", agente:"Radiación solar (trabajo en exteriores)", periodicidadMeses:12},
   {id:"hipobaria", nombre:"Hipobaria / hiperbaria", agente:"Altitud geográfica o condiciones hiperbáricas", periodicidadMeses:12},
 ];
@@ -18713,9 +18713,14 @@ async function vsAsegurarProtocolos(){
   if(vsAsegurando || !Array.isArray(CACHE.protocolos) || !CACHE.protocolos.length) return false;
   if(storageMode==="api" && !(typeof authToken!=="undefined" && authToken)) return false;
   const faltan = VS_PROTOCOLOS_BASE.filter(b=>!CACHE.protocolos.some(p=>p.id===b.id));
-  if(!faltan.length) return false;
+  // El cuestionario SUSESO-ISTAS21 fue reemplazado por el CEAL-SM: se actualiza solo si el texto no fue modificado.
+  const renombrar = CACHE.protocolos.filter(p=>p.id==="psicosocial" && p.agente==="Factores psicosociales (SUSESO-ISTAS21)");
+  if(!faltan.length && !renombrar.length) return false;
   vsAsegurando = true;
-  try{ for(const b of faltan) await put("protocolos", Object.assign({}, b)); await loadCache(); return true; }
+  try{
+    for(const b of faltan) await put("protocolos", Object.assign({}, b));
+    for(const p of renombrar) await put("protocolos", Object.assign({}, p, {agente:"Factores de riesgo psicosocial (CEAL-SM / SUSESO)"}));
+    await loadCache(); return true; }
   catch(e){ console.warn("No se pudieron crear los protocolos básicos", e); return false; }
   finally{ vsAsegurando = false; }
 }
