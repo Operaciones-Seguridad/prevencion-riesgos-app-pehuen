@@ -2095,6 +2095,10 @@
           <label>Fecha programada</label>
           <input id="pgFechaProg" type="date">
         </div>
+        <div>
+          <label>Componente DS 44 (art. 8 letras d, e, f)</label>
+          <select id="pgComponente"><option value="">— Ninguno —</option><option value="alcohol_drogas">d) Prevención de alcohol y drogas</option><option value="vida_saludable">e) Vida y alimentación saludable</option><option value="conduccion">f) Conducción de vehículos</option></select>
+        </div>
       </div>
       <div style="margin-top:16px;">
         <button class="btn" id="savePgBtn">Agregar al programa</button>
@@ -2218,6 +2222,65 @@
         <tbody id="pcPeLista"></tbody>
       </table>
     </div></div>
+
+    <!-- PROGRAMA DE TRABAJO PREVENTIVO (DS 44) -->
+    <div class="card">
+      <div class="card-header-row" id="hdrPtp"><h2>Programa de Trabajo Preventivo (DS 44)</h2><button class="collapse-toggle" id="togglePtp" type="button" aria-label="Contraer o expandir">▾</button></div>
+      <div class="collapsible-body" id="bodyPtp">
+      <div class="desc">Arma el documento anual del Programa de Trabajo Preventivo exigido por el art. 8 del DS 44, con los datos que ya están en la app: medidas de la MIPER, programa de actividades, capacitación, vigilancia de salud, emergencias, objetivos y la evaluación del año anterior. Los textos fijos se editan aquí, una vez por empresa. El documento se descarga en Word (editable) o se abre para imprimir o guardar en PDF.</div>
+      <div class="form-grid">
+        <div><label>Año del programa</label><select id="ptpAnio"></select></div>
+        <div><label>Representante legal</label><input id="ptpRepLegal" placeholder="Nombre de quien aprueba"></div>
+        <div><label>Ciudad</label><input id="ptpCiudad" placeholder="Ej: Victoria"></div>
+        <div><label>Elaborado por</label><input id="ptpElaborado" placeholder="Ej: Experto/a en prevención de riesgos"></div>
+      </div>
+      <div class="toolbar" style="margin-top:8px;">
+        <button class="btn small secondary" id="ptpGuardarDatosBtn" type="button">Guardar datos</button>
+        <button class="btn small" id="ptpWordBtn" type="button">⬇ Descargar Word</button>
+        <button class="btn small secondary" id="ptpVerBtn" type="button">Ver para imprimir / PDF</button>
+      </div>
+      <h3 style="margin:16px 0 6px;font-size:15px;">Estado del programa frente al DS 44</h3>
+      <div id="ptpEstado"></div>
+
+      <h3 style="margin:18px 0 6px;font-size:15px;">Versiones del programa (aprobación, difusión y envío al Comité)</h3>
+      <div class="form-grid">
+        <div><label>Versión</label><input id="ptpVerVersion" placeholder="Ej: 1"></div>
+        <div><label>Fecha de aprobación</label><input id="ptpVerFecha" type="date"></div>
+        <div><label>Aprobado por</label><input id="ptpVerAprobado" placeholder="Representante legal"></div>
+        <div><label>Fecha de difusión a los trabajadores</label><input id="ptpVerDifusion" type="date"></div>
+        <div><label>Fecha de envío al Comité Paritario / Delegado</label><input id="ptpVerComite" type="date"></div>
+        <div style="grid-column:1/-1;"><label>Motivo o cambios de esta versión</label><input id="ptpVerMotivo" maxlength="300" placeholder="Ej: Programa anual inicial / actualización por nueva versión de la MIPER"></div>
+      </div>
+      <div class="toolbar" style="margin-top:8px;">
+        <button class="btn small" id="ptpVerGuardarBtn" type="button">+ Registrar versión</button>
+        <button class="btn small secondary" id="ptpVerCancelarBtn" type="button" style="display:none;">Cancelar edición</button>
+      </div>
+      <div style="overflow-x:auto;"><table>
+        <thead><tr><th>Versión</th><th>Aprobación</th><th>Aprobado por</th><th>Motivo</th><th>Difusión</th><th>Envío al Comité</th><th></th></tr></thead>
+        <tbody id="ptpVersionesTable"></tbody>
+      </table></div>
+
+      <h3 style="margin:18px 0 6px;font-size:15px;">Actividades sugeridas para el programa</h3>
+      <div class="desc">Marca las que quieras agregar al año elegido. Se crean como actividades del programa con su componente DS 44, en el mes de inicio y según la frecuencia (las diarias y semanales se programan como verificación mensual). El responsable debe estar en «Personas del programa».</div>
+      <div class="toolbar">
+        <div class="field"><label>Responsable para las marcadas</label><input id="ptpSugResp" list="dlPersonasPrograma" placeholder="Persona del programa"></div>
+        <div class="field"><label>Área</label><select id="ptpSugArea"></select></div>
+        <div class="field"><label>Mes de inicio</label><select id="ptpSugMes"></select></div>
+        <div><button class="btn small" id="ptpSugAgregarBtn" type="button" style="margin-top:20px;">Agregar las marcadas al programa</button></div>
+      </div>
+      <div style="overflow-x:auto;"><table>
+        <thead><tr><th></th><th>Actividad</th><th>Componente</th><th>Frecuencia</th><th>Responsable sugerido</th><th>Evidencia</th></tr></thead>
+        <tbody id="ptpSugTable"></tbody>
+      </table></div>
+
+      <details style="margin-top:18px;" id="ptpTextosDetails">
+        <summary style="cursor:pointer;font-weight:600;">Textos del programa (editables por empresa)</summary>
+        <div class="desc" style="margin-top:6px;">Los campos entre «» (por ejemplo «EMPRESA», «AÑO», «FECHA MIPER») se completan solos al generar el documento. Separa los párrafos con una línea en blanco; las líneas que empiezan con «- » quedan como viñetas y las que empiezan con «## » como subtítulos.</div>
+        <div id="ptpTextosWrap"></div>
+        <div class="toolbar" style="margin-top:8px;"><button class="btn small" id="ptpGuardarTextosBtn" type="button">Guardar textos</button></div>
+      </details>
+      </div>
+    </div>
   </div>
 
   <!-- PLAN DE CAPACITACIÓN -->
@@ -2248,6 +2311,10 @@
         <div>
           <label>Fecha programada</label>
           <input id="capFecha" type="date">
+        </div>
+        <div>
+          <label>Componente DS 44 (art. 8 letras d, e, f)</label>
+          <select id="capComponente"><option value="">— Ninguno —</option><option value="alcohol_drogas">d) Prevención de alcohol y drogas</option><option value="vida_saludable">e) Vida y alimentación saludable</option><option value="conduccion">f) Conducción de vehículos</option></select>
         </div>
         <div>
           <label>Duración (horas)</label>
@@ -4638,7 +4705,7 @@
    ========================================================= */
 const DB_NAME = "prevencion_riesgos_db";
 const DB_VERSION = 50;
-const STORES = ["empresa","areas","trabajadores","protocolos","inspecciones","matriz","examenes","checklists","programa","capacitaciones","accidentes","horasHombre","matrizHistorial","catalogosExtra","epp","planoRiesgos","estudioEpp","medidasControlVS","cumplimientoLegal","bitacoraProtocolo","ganttProtocolo","infractores","rankingVelocidad","astRegistros","tmertRegistros","arbolesCausales","riohys","documentos","cphysMiembros","cphysReuniones","correosResponsables","cphysPrograma","cphysCapacitaciones","grdAmenazas","grdComite","grdPlanRespuesta","grdSimulacros","grdPlanAccion","grdPlanEmergencia","grdExtintores","registroExtintores","iapRegistros","accesoPerfiles","accesoUsuarios","levantamientos","compromisosItems","compromisosRegistros","planAccionMatriz","eppStock","accInvestigaciones","ds44Obligaciones","ds44Cumplimiento","cursosObligatorios","trabajadorCursos","ds67Evaluaciones","cphysAcuerdos","irlCargos","irlEntregas","riohysEntregas","diagnosticos","izajeCarga","transitoInvestigaciones","programaPlantillas","programaCargo","programaPersonas","programaConductual","vsExpuestos","vsCda","vsEvaluaciones","vsMovimientos","matrizVersiones","vsExamenesOcup","objetivosGestion","indicadoresGestion","medidasIndicadores","cphysComisiones","compromisosAsesoria","cphysInvestigaciones","cphysDocumentos","cphysChequeos","cphysChequeoItems","trabajadorDocumentos","vsCdaIntegrantes"];
+const STORES = ["empresa","areas","trabajadores","protocolos","inspecciones","matriz","examenes","checklists","programa","capacitaciones","accidentes","horasHombre","matrizHistorial","catalogosExtra","epp","planoRiesgos","estudioEpp","medidasControlVS","cumplimientoLegal","bitacoraProtocolo","ganttProtocolo","infractores","rankingVelocidad","astRegistros","tmertRegistros","arbolesCausales","riohys","documentos","cphysMiembros","cphysReuniones","correosResponsables","cphysPrograma","cphysCapacitaciones","grdAmenazas","grdComite","grdPlanRespuesta","grdSimulacros","grdPlanAccion","grdPlanEmergencia","grdExtintores","registroExtintores","iapRegistros","accesoPerfiles","accesoUsuarios","levantamientos","compromisosItems","compromisosRegistros","planAccionMatriz","eppStock","accInvestigaciones","ds44Obligaciones","ds44Cumplimiento","cursosObligatorios","trabajadorCursos","ds67Evaluaciones","cphysAcuerdos","irlCargos","irlEntregas","riohysEntregas","diagnosticos","izajeCarga","transitoInvestigaciones","programaPlantillas","programaCargo","programaPersonas","programaConductual","vsExpuestos","vsCda","vsEvaluaciones","vsMovimientos","matrizVersiones","vsExamenesOcup","objetivosGestion","indicadoresGestion","medidasIndicadores","cphysComisiones","compromisosAsesoria","cphysInvestigaciones","cphysDocumentos","cphysChequeos","cphysChequeoItems","trabajadorDocumentos","vsCdaIntegrantes","ptpConfig","ptpVersiones"];
 let db;
 let storageMode = "indexeddb"; // "indexeddb" | "localstorage" | "memory" | "api"
 let memStore = {};
@@ -5176,6 +5243,7 @@ setupCollapsible("hdrPcResumen", "bodyPcResumen", "togglePcResumen", "collapsed_
 setupCollapsible("hdrPcMensual", "bodyPcMensual", "togglePcMensual", "collapsed_pcMensual");
 setupCollapsible("hdrPcPlan", "bodyPcPlan", "togglePcPlan", "collapsed_pcPlan");
 setupCollapsible("hdrPcPersonas", "bodyPcPersonas", "togglePcPersonas", "collapsed_pcPersonas");
+setupCollapsible("hdrPtp", "bodyPtp", "togglePtp", "collapsed_ptp");
 setupCollapsible("hdrIncRegistro", "bodyIncRegistro", "toggleIncRegistro", "collapsed_incRegistro");
 setupCollapsible("hdrBirdEvaluacion", "bodyBirdEvaluacion", "toggleBirdEvaluacion", "collapsed_birdEvaluacion");
 setupCollapsible("hdrIncControl", "bodyIncControl", "toggleIncControl", "collapsed_incControl");
@@ -11945,6 +12013,7 @@ subpestanasCrear("programa", [
   {key:"planificar", icono:"lista", label:"Planificar el mes", desc:"Actividades de cada cargo para un mes y a qué personas aplican", hdrs:["hdrPcPlan"]},
   {key:"personas", icono:"personas", label:"Personas del programa", desc:"Quiénes participan y su cargo en el programa", hdrs:["hdrPcPersonas"]},
   {key:"sueltas", icono:"documento", label:"Actividades sueltas", desc:"Simulacros, comité y otras actividades con fecha", hdrs:["hdrNuevaActividadDelProgramaDeSeguridad","hdrProgramaDeSeguridadCumplimiento","hdrEstadisticaDeCumplimientoPorResponsable"]},
+  {key:"ptp", icono:"registro", label:"Programa DS 44", desc:"Documento anual del Programa de Trabajo Preventivo (art. 8)", hdrs:["hdrPtp"], badge:()=>ptpBadge()},
 ], "tarjetas");
 
 subpestanasCrear("accidentabilidad", [
@@ -21169,11 +21238,11 @@ on(document.getElementById("savePgBtn"), "click", async () => {
   const fechaProgramada = document.getElementById("pgFechaProg").value;
   if(!nombre || !areaId || !fechaProgramada){ alert("Complete nombre, área y fecha programada."); return; }
   const per = pcExigirPersona(responsable); if(!per) return;
-  const nuevaAct = {id:uid(), nombre, tipo, areaId, responsable: per.nombre, fechaProgramada, fechaRealizada:null};
+  const nuevaAct = {id:uid(), nombre, tipo, areaId, responsable: per.nombre, fechaProgramada, fechaRealizada:null, componenteDs44: document.getElementById("pgComponente").value || ""};
   await put("programa", nuevaAct);
   await pcAsegurarHojaDe(nuevaAct);
   await loadCache();
-  ["pgNombre","pgResponsable","pgFechaProg"].forEach(id=>document.getElementById(id).value="");
+  ["pgNombre","pgResponsable","pgFechaProg","pgComponente"].forEach(id=>document.getElementById(id).value="");
   renderPgFiltros();
   renderProgramaTable();
   renderProgramaCumplimientoPorResponsable();
@@ -21297,7 +21366,7 @@ function renderProgramaTable(){
   document.getElementById("programaTable").innerHTML = rows.map(p=>`
     <tr>
       <td><input type="checkbox" data-pg-sel="${p.id}" style="width:auto;min-height:auto;"${pgSel.has(p.id)?" checked":""}></td>
-      <td>${p.nombre}</td>
+      <td>${p.nombre}${p.componenteDs44?` <span class="pill pendiente" title="Componente DS 44">${PTP_COMP_CORTO[p.componenteDs44]||""}</span>`:""}</td>
       <td>${PG_TIPO_LABEL[p.tipo]||p.tipo}</td>
       <td>${areaName(p.areaId)}</td>
       <td>${p.responsable||"—"}${pcPersonaPorNombre(p.responsable) ? "" : ' <span class="pill medio" title="Este responsable no está en «Personas del programa»: la actividad no aparece en ningún programa mensual. Edítala o usa «Asignar a las marcadas».">⚠ Sin persona del programa</span>'}</td>
@@ -21359,6 +21428,7 @@ function abrirEdicionActividadPrograma(id){
       <div><label>Área</label><select id="pgEdArea">${(CACHE.areas||[]).map(a=>`<option value="${a.id}"${a.id===rec.areaId?" selected":""}>${incEsc(a.nombre)}</option>`).join("")}</select></div>
       <div><label>Responsable</label><input id="pgEdResp" list="dlPersonasPrograma" value="${incEsc(rec.responsable||"")}" placeholder="Elige o escribe el nombre"></div>
       <div><label>Fecha programada</label><input id="pgEdFecha" type="date" value="${rec.fechaProgramada||""}"></div>
+      <div><label>Componente DS 44</label><select id="pgEdComponente">${Object.entries(PTP_COMPONENTES).map(([k,v])=>`<option value="${k}"${k===(rec.componenteDs44||"")?" selected":""}>${v}</option>`).join("")}</select></div>
     </div>
     <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
       <button class="btn" id="pgEdGuardarBtn" type="button">Guardar cambios</button>
@@ -21370,7 +21440,7 @@ function abrirEdicionActividadPrograma(id){
     if(!nombre || !fecha){ alert("Completa el nombre y la fecha programada."); return; }
     const perEd = pcExigirPersona(document.getElementById("pgEdResp").value.trim()); if(!perEd) return;
     rec.nombre = nombre; rec.tipo = document.getElementById("pgEdTipo").value; rec.areaId = document.getElementById("pgEdArea").value;
-    rec.responsable = perEd.nombre; rec.fechaProgramada = fecha;
+    rec.responsable = perEd.nombre; rec.fechaProgramada = fecha; rec.componenteDs44 = document.getElementById("pgEdComponente").value || "";
     await put("programa", rec);
     await pcAsegurarHojaDe(rec);
     await loadCache();
@@ -21380,6 +21450,462 @@ function abrirEdicionActividadPrograma(id){
     if(typeof renderMisActividadesMensuales === "function") renderMisActividadesMensuales();
     if(typeof renderMisPendientes === "function") renderMisPendientes();
   });
+}
+/* =========================================================
+   PROGRAMA DE TRABAJO PREVENTIVO (DS 44, art. 8, 14, 15 y 16)
+   Documento anual armado con los datos de la app. Stores:
+   - "ptpConfig" (un registro, id "ptp-config"): representanteLegal, ciudad,
+     elaboradoPor y textos {clave: texto} que reemplazan a los textos base.
+   - "ptpVersiones": {id, anio, version, fechaAprobacion, aprobadoPor, motivo,
+     fechaDifusion, fechaEnvioComite} (art. 8 letra g e inc. 3).
+   Las actividades del programa y las capacitaciones llevan componenteDs44
+   ("alcohol_drogas" | "vida_saludable" | "conduccion") para las letras d, e y f.
+   ========================================================= */
+const PTP_COMPONENTES = {"":"— Ninguno —", alcohol_drogas:"d) Prevención de alcohol y drogas", vida_saludable:"e) Vida y alimentación saludable", conduccion:"f) Conducción de vehículos"};
+const PTP_COMP_CORTO = {alcohol_drogas:"DS44 d", vida_saludable:"DS44 e", conduccion:"DS44 f"};
+const PTP_TEXTOS = [
+  {k:"presentacion", t:"1. Presentación", base:
+`El presente Programa de Trabajo Preventivo de «EMPRESA», RUT «RUT EMPRESA», establece las medidas, actividades, responsables y plazos con que la empresa gestionará la seguridad y salud en el trabajo durante el año «AÑO», en cumplimiento del artículo 8 del Decreto Supremo N° 44, que aprueba el reglamento sobre gestión preventiva de los riesgos laborales para un entorno de trabajo seguro y saludable.
+
+El programa se elabora a partir de la Matriz de Identificación de Peligros y Evaluación de Riesgos (MIPER) vigente, versión «VERSIÓN MIPER» del «FECHA MIPER», y de la evaluación de la gestión del año anterior. Su propósito es eliminar o controlar los riesgos laborales, aplicando las medidas en el orden de prelación que establece la normativa, y promover un entorno de trabajo seguro y saludable para todas las personas trabajadoras.`},
+  {k:"alcance", t:"2. Alcance", base:
+`Este programa se aplica a todas las áreas, instalaciones, procesos y actividades de «EMPRESA» («ÁREAS DE LA EMPRESA»), y a todas las personas que trabajan en ellas, incluidas las personas trabajadoras de empresas contratistas y subcontratistas que se desempeñen en sus lugares de trabajo, en lo que corresponda.`},
+  {k:"politica", t:"3. Política de Seguridad y Salud en el Trabajo (texto modelo)", nota:"Si hay una Política de SST vigente con contenido en Control documental, el documento usa esa.", base:
+`«EMPRESA», dedicada a «GIRO», declara su compromiso con la seguridad y salud de todas las personas que trabajan en la organización y, para ello, se compromete a:
+- Proteger la vida y la salud de las personas trabajadoras, identificando los peligros y evaluando y controlando los riesgos de todas sus actividades.
+- Cumplir la legislación vigente en seguridad y salud en el trabajo, los requisitos de sus clientes y los compromisos que voluntariamente suscriba.
+- Aplicar las medidas preventivas según el orden de prelación: eliminar el riesgo, sustituir, aplicar controles de ingeniería y administrativos y, como última barrera, entregar elementos de protección personal adecuados y sin costo.
+- Informar y capacitar a las personas trabajadoras sobre los riesgos de sus labores y las medidas para controlarlos, con enfoque de género y considerando a quienes requieren protección especial.
+- Promover la participación de las personas trabajadoras y del Comité Paritario de Higiene y Seguridad o del Delegado de Seguridad y Salud en el Trabajo, según corresponda.
+- Promover estilos de vida y alimentación saludables y prevenir el consumo de alcohol y drogas en los lugares de trabajo.
+- Mejorar de forma continua la gestión preventiva, evaluando cada año el cumplimiento y la eficacia de este programa.`},
+  {k:"responsabilidades", t:"4. Organización y responsabilidades", base:
+`La gestión preventiva es responsabilidad de toda la línea de mando. Las responsabilidades principales en este programa son:
+
+## Representante legal / Gerencia
+- Aprobar el programa, proveer los recursos para cumplirlo y revisar sus resultados.
+- Velar por que la MIPER y el programa se mantengan actualizados.
+- Liderar con el ejemplo y participar en las actividades que le asigna el programa.
+
+## Experto/a o Asesor/a en Prevención de Riesgos
+- Asesorar en la elaboración y actualización de la MIPER y del programa.
+- Planificar, coordinar y verificar las actividades del programa; informar mensualmente su avance.
+- Analizar la accidentabilidad, apoyar la investigación de accidentes y proponer medidas.
+- Asesorar al Comité Paritario o al Delegado de Seguridad y Salud en el Trabajo.
+
+## Jefaturas y supervisión (línea de mando)
+- Ejecutar las actividades del programa asignadas a su cargo, en los plazos definidos.
+- Informar a las personas a su cargo los riesgos de sus labores y las medidas preventivas antes de iniciar los trabajos.
+- Supervisar el cumplimiento de los procedimientos de trabajo seguro y el uso de los elementos de protección personal.
+- Reportar de inmediato todo accidente, incidente o condición insegura y participar en su investigación.
+
+## Personas trabajadoras
+- Cumplir los procedimientos de trabajo seguro y las medidas preventivas informadas.
+- Usar y cuidar los elementos de protección personal entregados.
+- Informar a su jefatura toda condición o acción insegura, incidente o accidente.
+- Participar en las capacitaciones, charlas y demás actividades del programa.
+
+## Comité Paritario de Higiene y Seguridad o Delegado/a de Seguridad y Salud en el Trabajo
+- Conocer el programa, recibir un ejemplar y colaborar en su difusión y cumplimiento.
+- Realizar las actividades que le asigne el programa y su propio programa de trabajo.
+- Participar en la investigación de accidentes y en la vigilancia del cumplimiento de las medidas.`},
+  {k:"metodologia", t:"5. Metodología de identificación de peligros y evaluación de riesgos", base:
+`«EMPRESA» identifica los peligros y evalúa los riesgos de todas sus actividades, rutinarias y no rutinarias, en la Matriz de Identificación de Peligros y Evaluación de Riesgos (MIPER). Para cada peligro se estima el nivel de riesgo combinando la probabilidad de ocurrencia y la gravedad de la consecuencia, y se definen las medidas de control.
+
+Las medidas se definen siguiendo el orden de prelación del DS 44: eliminación, sustitución, controles de ingeniería, controles administrativos y, por último, elementos de protección personal. La evaluación considera la presencia de personas trabajadoras especialmente sensibles y el enfoque de género.
+
+La MIPER se revisa al menos una vez al año y cada vez que cambian los procesos, las tecnologías, los materiales o las condiciones de trabajo, o cuando ocurre un accidente o incidente que lo justifique. Cada vez que se confecciona o actualiza la MIPER, este programa se actualiza dentro de los 30 días corridos siguientes.`},
+  {k:"antecedentes", t:"6. Antecedentes de la empresa (introducción)", base:`Se presentan los antecedentes generales de «EMPRESA» y sus indicadores de accidentabilidad del año «AÑO ANTERIOR».`},
+  {k:"evaluacion", t:"7. Evaluación de la gestión del año anterior (introducción)", base:`De acuerdo con el artículo 14 del DS 44, se evaluó el cumplimiento del programa del año «AÑO ANTERIOR», especialmente la eficacia de las acciones programadas. Sus resultados y las medidas de mejora que se derivan de ellos son la base de este programa.`},
+  {k:"objetivos", t:"8. Objetivos, metas e indicadores (introducción)", base:`Los objetivos de este programa son coherentes con la política de seguridad y salud en el trabajo y se miden con los siguientes indicadores y metas.`},
+  {k:"medidas", t:"9. Medidas preventivas y correctivas según la MIPER (introducción)", base:`Las siguientes medidas preventivas y correctivas se implementarán de acuerdo con lo señalado en la MIPER vigente, con sus plazos y responsables (artículo 8, letras a, b y c).`},
+  {k:"programa", t:"10. Programa anual de actividades (introducción)", base:`Las actividades preventivas del año se ordenan por componente, con su responsable y los meses de ejecución.`},
+  {k:"capacitacion", t:"11. Información y capacitación (introducción)", base:`Antes de iniciar sus labores, y cada vez que cambien los procesos, tecnologías, materiales o sustancias, las personas trabajadoras son informadas de los riesgos de sus labores, las medidas preventivas y los métodos de trabajo correctos (artículo 15). La capacitación en prevención de riesgos se realiza con una periodicidad que no excede los dos años, con una duración mínima de 8 horas, enfoque de género y metodologías que aseguren un adecuado aprendizaje (artículo 16).`},
+  {k:"vigilancia", t:"12. Vigilancia de la salud (introducción)", base:`La empresa mantiene la vigilancia de la salud de las personas trabajadoras expuestas a los agentes que establecen los protocolos del Ministerio de Salud aplicables a sus actividades, en coordinación con su organismo administrador.`},
+  {k:"emergencias", t:"13. Preparación y respuesta ante emergencias (introducción)", base:`La empresa mantiene un plan de emergencia acorde a sus amenazas y realiza simulacros para verificar su eficacia.`},
+  {k:"alcohol_drogas", t:"14 d) Prevención del consumo de alcohol y drogas", base:`«EMPRESA» reconoce que el consumo de alcohol y drogas es un factor de riesgo para la seguridad y la salud de las personas. Se prohíbe presentarse a trabajar bajo su influencia, y su consumo, tenencia o distribución en los lugares de trabajo. La empresa desarrolla actividades de sensibilización y prevención, controles preventivos según lo establecido en su Reglamento Interno de Orden, Higiene y Seguridad, y orienta y deriva a quienes lo necesiten al organismo administrador o a las redes de apoyo correspondientes, resguardando la confidencialidad.`},
+  {k:"vida_saludable", t:"14 e) Estilo de vida y alimentación saludables", base:`«EMPRESA» promueve hábitos de vida saludable entre las personas trabajadoras: alimentación equilibrada, hidratación, actividad física, pausas activas, descanso adecuado y cuidado frente a la radiación ultravioleta, mediante charlas, campañas y material de difusión.`},
+  {k:"conduccion", t:"14 f) Conducción de vehículos motorizados", base:`Cuando las actividades de la empresa incluyen la conducción de vehículos, se aplican medidas para prevenir los riesgos asociados: verificación de licencias y documentación vigente, inspección de los vehículos, mantención preventiva, control de los tiempos de conducción y descanso, control de velocidad, y capacitación en conducción segura.`},
+  {k:"seguimiento", t:"15. Evaluación y seguimiento", base:
+`El avance del programa se revisa mensualmente, comparando las actividades realizadas con las programadas y los indicadores con sus metas. Las desviaciones se analizan y dan origen a medidas correctivas con responsable y plazo.
+
+Al menos una vez al año se evalúa el cumplimiento del programa y, especialmente, la eficacia de las acciones programadas, y se disponen las medidas de mejora continua que correspondan (artículo 14). Esta evaluación es la base del programa del año siguiente.`},
+  {k:"aprobacion", t:"16. Aprobación, difusión y control de versiones", base:`Este programa consta por escrito y es aprobado por el representante legal de la empresa. Se difunde a las personas trabajadoras en sus lugares de trabajo y se remite un ejemplar al Comité Paritario de Higiene y Seguridad o al Delegado de Seguridad y Salud en el Trabajo (artículo 8). Cada modificación queda registrada con su fecha y su aprobación (letra g).`},
+];
+const PTP_SUGERIDAS = [
+  ["alcohol_drogas","Difusión de la política de alcohol y drogas","anual","Prevención de riesgos","Registro de difusión firmado","difusion"],
+  ["alcohol_drogas","Charla de prevención del consumo de alcohol y drogas","trimestral","Prevención de riesgos / supervisión","Lista de asistencia","difusion"],
+  ["alcohol_drogas","Controles preventivos de alcohol (alcotest) según RIOHyS","mensual","Supervisión","Registro de controles","otro"],
+  ["alcohol_drogas","Campaña con material del organismo administrador o SENDA","anual","Prevención de riesgos","Material y registro de entrega","difusion"],
+  ["vida_saludable","Charla o cápsula de alimentación saludable e hidratación","semestral","Prevención de riesgos","Lista de asistencia","difusion"],
+  ["vida_saludable","Pausas activas","semanal","Supervisión","Registro de pausas","otro"],
+  ["vida_saludable","Campaña de protección solar (radiación UV)","anual","Prevención de riesgos","Registro de difusión","difusion"],
+  ["vida_saludable","Difusión de beneficios y programas de salud del organismo administrador","anual","Gerencia / prevención","Registro de difusión","difusion"],
+  ["conduccion","Inspección preoperacional del vehículo","diaria","Conductor","Lista de chequeo","inspeccion"],
+  ["conduccion","Inspección planeada de vehículos (camión, estanque, neumáticos)","mensual","Supervisión","Formato de inspección","inspeccion"],
+  ["conduccion","Revisión de tiempos de conducción y descanso (GPS / libro de asistencia)","mensual","Supervisión / logística","Informe de control","otro"],
+  ["conduccion","Revisión de excesos de velocidad e infractores","mensual","Supervisión","Ranking de velocidad","otro"],
+  ["conduccion","Verificación de licencias, psicosensotécnico y documentos de conductores","mensual","Administración","Documentos del trabajador","otro"],
+  ["conduccion","Mantención preventiva de la flota según plan","mensual","Mantención","Registro de mantenciones","otro"],
+  ["conduccion","Capacitación en manejo defensivo","anual","Prevención de riesgos","Certificado","capacitacion"],
+  ["conduccion","Charla de conducción segura (fatiga, lluvia, bermas, carga)","mensual","Supervisión","Lista de asistencia","difusion"],
+  ["","Charlas de seguridad (5 minutos / operacionales)","semanal","Supervisión","Lista de asistencia","difusion"],
+  ["","Inspección de uso y estado de EPP","mensual","Supervisión","Formato de inspección","inspeccion"],
+  ["","Inspección de extintores y botiquines","mensual","Prevención de riesgos","Registro de extintores","inspeccion"],
+  ["","Simulacro de emergencia","anual","Prevención de riesgos / Comité","Informe de simulacro","simulacro"],
+  ["","Reunión del Comité Paritario","mensual","Comité Paritario","Acta","comite"],
+  ["","Revisión y actualización de la MIPER","anual","Prevención de riesgos","Versión de la MIPER","otro"],
+  ["","Difusión del programa y envío al Comité","anual","Prevención de riesgos","Registro de difusión","difusion"],
+  ["","Evaluación anual del cumplimiento y la eficacia del programa","anual","Gerencia / prevención","Informe de evaluación","otro"],
+];
+const PTP_FREC_LABEL = {diaria:"Diaria (verificación mensual)", semanal:"Semanal (verificación mensual)", mensual:"Mensual", trimestral:"Trimestral", semestral:"Semestral", anual:"Anual"};
+const PTP_FREC_PASO = {diaria:1, semanal:1, mensual:1, trimestral:3, semestral:6, anual:12};
+let ptpVerEditingId = null;
+function ptpEl(id){ return document.getElementById(id); }
+/* Medidas de control de una línea de la MIPER: lista {jerarquia, texto, responsable, plazo} o, en líneas
+   antiguas, un texto (una medida por línea) con el responsable y el plazo de la línea. */
+function ptpControles(m){
+  if(Array.isArray(m.controles)) return m.controles.filter(c=>c && (c.texto||"").trim());
+  if(typeof m.controles === "string" && m.controles.trim()){
+    return m.controles.split(/\n+/).map(t=>t.replace(/^[•\-\s]+/, "").trim()).filter(Boolean).map(t=>{
+      const j = /^([A-E])\)\s*/.exec(t);
+      return {jerarquia: j ? j[1] : "", texto: j ? t.slice(j[0].length) : t, responsable: m.responsable || "", plazo: m.plazo || ""};
+    });
+  }
+  return [];
+}
+function ptpConfig(){ return (CACHE.ptpConfig||[]).find(x=>x.id==="ptp-config") || {id:"ptp-config", textos:{}}; }
+function ptpTexto(k){ const c = ptpConfig(), t = c.textos && c.textos[k]; const def = PTP_TEXTOS.find(x=>x.k===k); return (t && String(t).trim()) ? t : (def ? def.base : ""); }
+function ptpAnioSel(){ return +ptpEl("ptpAnio").value || new Date().getFullYear(); }
+function ptpVersionesDe(anio){ return (CACHE.ptpVersiones||[]).filter(v=>+v.anio===+anio).sort((a,b)=>String(b.fechaAprobacion||"").localeCompare(String(a.fechaAprobacion||"")) || String(b.version||"").localeCompare(String(a.version||""), undefined, {numeric:true})); }
+function ptpEnAnio(fecha, anio){ return String(fecha||"").slice(0,4)===String(anio); }
+function ptpActividadesComponente(anio){
+  const out = {alcohol_drogas:[], vida_saludable:[], conduccion:[]};
+  (CACHE.programa||[]).filter(p=>p.componenteDs44 && ptpEnAnio(p.fechaProgramada, anio)).forEach(p=>{ if(out[p.componenteDs44]) out[p.componenteDs44].push({nombre:p.nombre, fecha:p.fechaProgramada, responsable:p.responsable||"", realizada:!!p.fechaRealizada, origen:"Programa"}); });
+  (CACHE.capacitaciones||[]).filter(c=>c.componenteDs44 && ptpEnAnio(c.fechaProgramada, anio)).forEach(c=>{ if(out[c.componenteDs44]) out[c.componenteDs44].push({nombre:c.nombre, fecha:c.fechaProgramada, responsable:c.relator||"", realizada:!!c.fechaRealizada, origen:"Capacitación"}); });
+  return out;
+}
+function ptpPoliticaVigente(){
+  return Array.from(documentosVigentesMap().values()).filter(d=>d.tipo==="politica").sort((a,b)=>new Date(b.fechaActualizacion||b.fechaConfeccion||0)-new Date(a.fechaActualizacion||a.fechaConfeccion||0))[0] || null;
+}
+/* Resumen del año anterior: base de la evaluación (art. 14). */
+function ptpEvaluacion(anio){
+  const prev = anio - 1;
+  const acts = (CACHE.programa||[]).filter(p=>ptpEnAnio(p.fechaProgramada, prev));
+  const caps = (CACHE.capacitaciones||[]).filter(c=>ptpEnAnio(c.fechaProgramada, prev));
+  const hojas = pcProgramas().filter(h=>+h.anio===prev);
+  const pcts = hojas.map(h=>pcCalcular(h).mensual).filter(x=>x!==null);
+  const accs = (CACHE.accidentes||[]).filter(a=>ptpEnAnio(a.fecha, prev));
+  const hh = (CACHE.horasHombre||[]).filter(h=>String(h.periodo||"").startsWith(String(prev)));
+  const plan = CACHE.planAccionMatriz||[];
+  const est = plan.map(p=>paEstadoMostrado(p));
+  const inds = objIndicadores().filter(i=>i.activo!==false).map(i=>{ const c = objConsolidado(i, prev); return {nombre:i.nombre, kpi:c.kpi, meta:objMetaTexto(i), estado: c.kpi===null ? "sin_datos" : objEstadoAnual(i, c)}; });
+  return {prev, actsProg:acts.length, actsReal:acts.filter(p=>p.fechaRealizada).length, capsProg:caps.length, capsReal:caps.filter(c=>c.fechaRealizada).length,
+    pcHojas:hojas.length, pcProm: pcts.length ? pcts.reduce((s,x)=>s+x,0)/pcts.length : null, ind: calcIndicadores(accs, hh), accs,
+    planTotal:plan.length, planCumplidas:est.filter(e=>e==="cumplida").length, planAtrasadas:est.filter(e=>e==="atrasada").length, planPendientes:est.filter(e=>e==="pendiente"||e==="proceso").length, inds};
+}
+function ptpPct(a, b){ return b ? Math.round(a/b*100)+"%" : "—"; }
+/* Revisión frente al DS 44: lo que se ve en la tarjeta y en el subtab. */
+function ptpChequeos(anio){
+  const out = [], mi = miperVigente(), vers = ptpVersionesDe(anio), ult = vers[0], pol = ptpPoliticaVigente();
+  const comp = ptpActividadesComponente(anio);
+  out.push(mi ? {ok:true, txt:`MIPER vigente: versión ${mi.version} del ${fmtDate(mi.fecha||mi.fechaCreacion)}.`} : {ok:false, txt:"La MIPER no tiene una versión emitida: emítela en Matriz de riesgos para fecharla."});
+  if(!ult) out.push({ok:false, txt:`El programa ${anio} no tiene una versión aprobada registrada (art. 8, letra g).`});
+  else {
+    out.push({ok:true, txt:`Versión ${ult.version||"—"} aprobada el ${fmtDate(ult.fechaAprobacion)}${ult.aprobadoPor?" por "+ult.aprobadoPor:""}.`});
+    const fMi = mi ? String(mi.fecha||mi.fechaCreacion||"").slice(0,10) : "";
+    if(fMi && ult.fechaAprobacion && fMi > ult.fechaAprobacion){
+      const dias = -daysUntil(fMi);
+      out.push({ok: dias<=30, txt: dias<=30 ? `La MIPER cambió el ${fmtDate(fMi)}: hay plazo hasta el ${fmtDate(vsIso(new Date(parseFechaLocal(fMi).getTime()+30*86400000)))} para actualizar el programa.` : `La MIPER cambió el ${fmtDate(fMi)} y el programa no se ha actualizado: el plazo de 30 días venció.`});
+    }
+    out.push({ok: !!ult.fechaDifusion, txt: ult.fechaDifusion ? `Difundido a los trabajadores el ${fmtDate(ult.fechaDifusion)}.` : "Falta registrar la difusión a los trabajadores (art. 8 inc. 3)."});
+    out.push({ok: !!ult.fechaEnvioComite, txt: ult.fechaEnvioComite ? `Enviado al Comité Paritario / Delegado el ${fmtDate(ult.fechaEnvioComite)}.` : "Falta registrar el envío de un ejemplar al Comité Paritario o Delegado (art. 8 inc. 3)."});
+  }
+  out.push(pol ? {ok:true, txt:`Política de SST vigente: «${pol.nombre||"Política"}» v${pol.version||"—"}${pol.contenido&&pol.contenido.trim()?"":" (sin contenido: el documento usará el texto modelo)"}.`} : {ok:false, txt:"No hay Política de SST registrada en Control documental: el documento usará el texto modelo."});
+  [["alcohol_drogas","d) alcohol y drogas"],["vida_saludable","e) vida saludable"],["conduccion","f) conducción (si corresponde)"]].forEach(([k,l])=>{
+    const n = comp[k].length; out.push({ok: n>0, txt: n ? `${n} actividad(es) del ${anio} marcadas como ${l}.` : `Ninguna actividad del ${anio} marcada como ${l}: agrega o etiqueta alguna (ver sugeridas).`});
+  });
+  const sinResp = (CACHE.matriz||[]).reduce((s,m)=>s+ptpControles(m).filter(c=>!c.responsable||!c.plazo).length,0) + (CACHE.planAccionMatriz||[]).filter(p=>!p.responsable||!p.plazo).length;
+  out.push({ok: !sinResp, txt: sinResp ? `${sinResp} medida(s) de la MIPER o del plan de acción sin responsable o sin plazo (art. 8, letras b y c).` : "Todas las medidas de la MIPER tienen responsable y plazo."});
+  const ev = ptpEvaluacion(anio);
+  out.push({ok: ev.actsProg+ev.capsProg+ev.pcHojas>0, txt:`Evaluación ${ev.prev}: actividades ${ptpPct(ev.actsReal, ev.actsProg)} (${ev.actsReal}/${ev.actsProg}), capacitaciones ${ptpPct(ev.capsReal, ev.capsProg)} (${ev.capsReal}/${ev.capsProg})${ev.pcProm!==null?`, programa por cargo ${Math.round(ev.pcProm*100)}%`:""}.`});
+  return out;
+}
+function ptpBadge(){ try{ const n = ptpChequeos(ptpAnioDefecto()).filter(c=>!c.ok).length; return n ? {texto:n+" por revisar", nivel:"y"} : null; }catch(e){ return null; } }
+function ptpAnioDefecto(){ const h = new Date(); return h.getMonth()>=10 ? h.getFullYear()+1 : h.getFullYear(); }
+
+/* ---------------- Render de la tarjeta ---------------- */
+function renderPtp(){
+  if(!ptpEl("ptpAnio")) return;
+  const sel = ptpEl("ptpAnio"), cur = +sel.value || ptpAnioDefecto(), y = new Date().getFullYear();
+  sel.innerHTML = [y-1, y, y+1].map(a=>`<option value="${a}"${a===cur?" selected":""}>${a}</option>`).join("");
+  const c = ptpConfig();
+  ["ptpRepLegal:representanteLegal","ptpCiudad:ciudad","ptpElaborado:elaboradoPor"].forEach(x=>{ const [id,k] = x.split(":"); if(document.activeElement!==ptpEl(id)) ptpEl(id).value = c[k]||""; });
+  const anio = ptpAnioSel();
+  ptpEl("ptpEstado").innerHTML = ptpChequeos(anio).map(x=>`<div class="checklist-item" style="justify-content:flex-start;gap:8px;"><span class="pill ${x.ok?"vigente":"proximo"}">${x.ok?"✓":"Revisar"}</span><span>${incEsc(x.txt)}</span></div>`).join("");
+  ptpEl("ptpVersionesTable").innerHTML = ptpVersionesDe(anio).map(v=>`<tr>
+    <td>${incEsc(v.version||"—")}</td><td>${fmtDate(v.fechaAprobacion)}</td><td>${incEsc(v.aprobadoPor||"—")}</td><td>${incEsc(v.motivo||"—")}</td>
+    <td>${v.fechaDifusion?fmtDate(v.fechaDifusion):'<span class="pill proximo">Pendiente</span>'}</td><td>${v.fechaEnvioComite?fmtDate(v.fechaEnvioComite):'<span class="pill proximo">Pendiente</span>'}</td>
+    <td style="white-space:nowrap;"><button class="subtle-btn" data-ptpver-edit="${v.id}">Editar</button> <button class="subtle-btn" data-ptpver-del="${v.id}">Eliminar</button></td></tr>`).join("") || `<tr><td class="empty" colspan="7">Sin versiones registradas para ${anio}</td></tr>`;
+  if(!ptpEl("ptpSugMes").options.length) ptpEl("ptpSugMes").innerHTML = MESES_NOMBRE.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+  const areaSel = ptpEl("ptpSugArea"), areaCur = areaSel.value;
+  areaSel.innerHTML = (CACHE.areas||[]).map(a=>`<option value="${a.id}">${incEsc(a.nombre)}</option>`).join(""); if(areaCur) areaSel.value = areaCur;
+  const sinPrefijo = t => matrizNorm(t).replace(/^verificacion mensual:\s*/, "");
+  const yaEsta = n => (CACHE.programa||[]).some(p=>ptpEnAnio(p.fechaProgramada, anio) && sinPrefijo(p.nombre).startsWith(sinPrefijo(n).slice(0,40)));
+  ptpEl("ptpSugTable").innerHTML = PTP_SUGERIDAS.map((s,i)=>`<tr${yaEsta(s[1])?' style="opacity:.6;"':""}>
+    <td><input type="checkbox" data-ptpsug="${i}" style="width:auto;min-height:auto;"></td><td>${incEsc(s[1])}${yaEsta(s[1])?' <span class="pill vigente">ya en el programa</span>':""}</td>
+    <td>${s[0]?PTP_COMP_CORTO[s[0]]:"General"}</td><td>${PTP_FREC_LABEL[s[2]]}</td><td>${incEsc(s[3])}</td><td>${incEsc(s[4])}</td></tr>`).join("");
+  const wrap = ptpEl("ptpTextosWrap");
+  if(!wrap.dataset.listo){
+    wrap.innerHTML = PTP_TEXTOS.map(x=>`<div style="margin-top:10px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><label style="margin:0;">${incEsc(x.t)}</label><button class="subtle-btn" type="button" data-ptp-restaurar="${x.k}">Restaurar texto base</button></div>${x.nota?`<div class="kv">${incEsc(x.nota)}</div>`:""}<textarea data-ptp-texto="${x.k}" rows="${Math.min(14, Math.max(3, x.base.split("\n").length+1))}"></textarea></div>`).join("");
+    wrap.dataset.listo = "1";
+  }
+  wrap.querySelectorAll("[data-ptp-texto]").forEach(ta=>{ if(document.activeElement!==ta) ta.value = ptpTexto(ta.dataset.ptpTexto); });
+}
+on(ptpEl("ptpAnio"), "change", ()=>{ ptpResetVer(); renderPtp(); });
+on(ptpEl("ptpGuardarDatosBtn"), "click", async ()=>{
+  const c = ptpConfig();
+  await put("ptpConfig", Object.assign({}, c, {representanteLegal: ptpEl("ptpRepLegal").value.trim(), ciudad: ptpEl("ptpCiudad").value.trim(), elaboradoPor: ptpEl("ptpElaborado").value.trim()}));
+  await loadCache(); renderPtp(); alert("Datos del programa guardados.");
+});
+on(ptpEl("ptpGuardarTextosBtn"), "click", async ()=>{
+  const textos = {};
+  ptpEl("ptpTextosWrap").querySelectorAll("[data-ptp-texto]").forEach(ta=>{
+    const def = PTP_TEXTOS.find(x=>x.k===ta.dataset.ptpTexto), v = ta.value.replace(/\r/g,"").trim();
+    if(v && def && v !== def.base.trim()) textos[ta.dataset.ptpTexto] = v; // solo se guarda lo que difiere del texto base
+  });
+  await put("ptpConfig", Object.assign({}, ptpConfig(), {textos}));
+  await loadCache(); renderPtp(); alert(`Textos guardados (${Object.keys(textos).length} modificado(s) respecto del texto base).`);
+});
+on(ptpEl("ptpTextosWrap"), "click", (e)=>{
+  const b = e.target.closest("[data-ptp-restaurar]"); if(!b) return;
+  const def = PTP_TEXTOS.find(x=>x.k===b.dataset.ptpRestaurar), ta = ptpEl("ptpTextosWrap").querySelector(`[data-ptp-texto="${b.dataset.ptpRestaurar}"]`);
+  if(def && ta) ta.value = def.base;
+});
+function ptpResetVer(){
+  ptpVerEditingId = null;
+  ["ptpVerVersion","ptpVerFecha","ptpVerAprobado","ptpVerDifusion","ptpVerComite","ptpVerMotivo"].forEach(id=>{ ptpEl(id).value = ""; });
+  ptpEl("ptpVerGuardarBtn").textContent = "+ Registrar versión"; ptpEl("ptpVerCancelarBtn").style.display = "none";
+}
+on(ptpEl("ptpVerCancelarBtn"), "click", ptpResetVer);
+on(ptpEl("ptpVerGuardarBtn"), "click", async ()=>{
+  const anio = ptpAnioSel(), version = ptpEl("ptpVerVersion").value.trim(), fechaAprobacion = ptpEl("ptpVerFecha").value;
+  if(!version || !fechaAprobacion){ alert("Indica el número de versión y la fecha de aprobación."); return; }
+  const difusion = ptpEl("ptpVerDifusion").value, comite = ptpEl("ptpVerComite").value;
+  if((difusion && difusion < fechaAprobacion) || (comite && comite < fechaAprobacion)){ alert("La difusión y el envío al Comité no pueden ser anteriores a la aprobación."); return; }
+  const dup = ptpVersionesDe(anio).find(v=>v.id!==ptpVerEditingId && String(v.version).trim()===version);
+  if(dup){ alert(`Ya existe la versión ${version} del programa ${anio}.`); return; }
+  const prev = ptpVerEditingId ? (CACHE.ptpVersiones||[]).find(v=>v.id===ptpVerEditingId) : null;
+  await put("ptpVersiones", Object.assign({}, prev||{}, {id: prev?prev.id:uid(), anio, version, fechaAprobacion, aprobadoPor: ptpEl("ptpVerAprobado").value.trim() || ptpConfig().representanteLegal || "", motivo: ptpEl("ptpVerMotivo").value.trim(), fechaDifusion: difusion, fechaEnvioComite: comite}));
+  const editado = !!prev; await loadCache(); ptpResetVer(); renderPtp();
+  alert(editado ? "Versión actualizada." : `Versión ${version} del programa ${anio} registrada.`);
+});
+on(ptpEl("ptpVersionesTable"), "click", async (e)=>{
+  const ed = e.target.closest("[data-ptpver-edit]");
+  if(ed){
+    const v = (CACHE.ptpVersiones||[]).find(x=>x.id===ed.dataset.ptpverEdit); if(!v) return;
+    ptpVerEditingId = v.id;
+    ptpEl("ptpVerVersion").value = v.version||""; ptpEl("ptpVerFecha").value = v.fechaAprobacion||""; ptpEl("ptpVerAprobado").value = v.aprobadoPor||"";
+    ptpEl("ptpVerDifusion").value = v.fechaDifusion||""; ptpEl("ptpVerComite").value = v.fechaEnvioComite||""; ptpEl("ptpVerMotivo").value = v.motivo||"";
+    ptpEl("ptpVerGuardarBtn").textContent = "Guardar cambios"; ptpEl("ptpVerCancelarBtn").style.display = "";
+    return;
+  }
+  const del = e.target.closest("[data-ptpver-del]");
+  if(del){
+    const v = (CACHE.ptpVersiones||[]).find(x=>x.id===del.dataset.ptpverDel); if(!v) return;
+    if(!confirm(`¿Eliminar el registro de la versión ${v.version} del programa ${v.anio}?`)) return;
+    await deleteRecord("ptpVersiones", v.id); await loadCache(); if(ptpVerEditingId===v.id) ptpResetVer(); renderPtp();
+  }
+});
+/* Agrega las actividades sugeridas marcadas como actividades del programa del año. */
+on(ptpEl("ptpSugAgregarBtn"), "click", async ()=>{
+  const idx = Array.from(ptpEl("ptpSugTable").querySelectorAll("[data-ptpsug]:checked")).map(i=>+i.dataset.ptpsug);
+  if(!idx.length){ alert("Marca al menos una actividad sugerida."); return; }
+  const per = pcExigirPersona(ptpEl("ptpSugResp").value.trim()); if(!per) return;
+  const areaId = ptpEl("ptpSugArea").value; if(!areaId){ alert("Elige el área de las actividades."); return; }
+  const anio = ptpAnioSel(), mes0 = +ptpEl("ptpSugMes").value || 1;
+  let n = 0;
+  for(const i of idx){
+    const [comp, nombre, frec, , , tipo] = PTP_SUGERIDAS[i], paso = PTP_FREC_PASO[frec] || 12;
+    const nombreAct = (frec==="diaria"||frec==="semanal") ? `Verificación mensual: ${nombre.charAt(0).toLowerCase()+nombre.slice(1)}` : nombre;
+    for(let m = mes0; m <= 12; m += paso){
+      const act = {id:uid(), nombre: nombreAct, tipo, areaId, responsable: per.nombre, fechaProgramada: `${anio}-${String(m).padStart(2,"0")}-15`, fechaRealizada:null, componenteDs44: comp};
+      await put("programa", act); await pcAsegurarHojaDe(act); n++;
+      if(paso===12) break;
+    }
+  }
+  await loadCache();
+  renderPgFiltros(); renderProgramaTable(); renderProgramaCumplimientoPorResponsable();
+  if(typeof renderProgramaCargo === "function") renderProgramaCargo();
+  renderPtp();
+  alert(`Se agregaron ${n} actividad(es) al programa ${anio} de ${per.nombre}.`);
+});
+on(ptpEl("ptpWordBtn"), "click", ()=>ptpDescargar("word"));
+on(ptpEl("ptpVerBtn"), "click", ()=>ptpDescargar("ver"));
+
+/* ---------------- Generación del documento ---------------- */
+function ptpReemplazos(anio){
+  const e = CACHE.empresa || {}, mi = miperVigente(), c = ptpConfig(), ult = ptpVersionesDe(anio)[0];
+  return {
+    "EMPRESA": e.razonSocial || "—", "RUT EMPRESA": e.rut || "—", "GIRO": e.rubro || "su giro", "AÑO": String(anio), "AÑO ANTERIOR": String(anio-1),
+    "VERSIÓN MIPER": mi ? String(mi.version) : "—", "FECHA MIPER": mi ? fmtDate(mi.fecha||mi.fechaCreacion) : "—",
+    "ÁREAS DE LA EMPRESA": (CACHE.areas||[]).map(a=>a.nombre).join(", ") || "—",
+    "REPRESENTANTE LEGAL": c.representanteLegal || "____________________", "CIUDAD": c.ciudad || "__________",
+    "FECHA DE APROBACIÓN": ult && ult.fechaAprobacion ? fmtDate(ult.fechaAprobacion) : "____ / ____ / ______",
+  };
+}
+function ptpHtmlTexto(txt, rep, esc){
+  const t = String(txt||"").replace(/«([^»]+)»/g, (m, k)=> rep[k] !== undefined ? rep[k] : m);
+  return t.replace(/\r/g,"").split(/\n{2,}/).map(bloque=>{
+    const lineas = bloque.split("\n"); let html = "", ul = [];
+    const cerrar = ()=>{ if(ul.length){ html += "<ul>"+ul.map(x=>`<li>${esc(x)}</li>`).join("")+"</ul>"; ul = []; } };
+    lineas.forEach(l=>{
+      if(/^\s*-\s+/.test(l)) ul.push(l.replace(/^\s*-\s+/, ""));
+      else if(/^##\s+/.test(l)){ cerrar(); html += `<h3>${esc(l.replace(/^##\s+/,""))}</h3>`; }
+      else if(l.trim()){ cerrar(); html += `<p>${esc(l)}</p>`; }
+    });
+    cerrar(); return html;
+  }).join("");
+}
+function ptpTabla(cab, filas, vacio, esc){
+  if(!filas.length) return `<p class="vacio">${esc(vacio)}</p>`;
+  return `<table><tr>${cab.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${filas.map(f=>`<tr>${f.map(v=>`<td>${v===null||v===undefined?"—":esc(v)}</td>`).join("")}</tr>`).join("")}</table>`;
+}
+/* Programa anual tipo Gantt: una fila por actividad (nombre + responsable), X en los meses programados. */
+function ptpGantt(anio){
+  const filas = new Map();
+  const add = (grupo, nombre, resp, mes, comp)=>{
+    const k = grupo+"|"+matrizNorm(nombre)+"|"+matrizNorm(resp);
+    if(!filas.has(k)) filas.set(k, {grupo, nombre, resp, comp:comp||"", meses: new Array(12).fill(0)});
+    const f = filas.get(k); f.meses[mes-1]++; if(comp) f.comp = comp;
+  };
+  (CACHE.programa||[]).filter(p=>ptpEnAnio(p.fechaProgramada, anio)).forEach(p=>add(PG_TIPO_LABEL[p.tipo]||"Otras actividades", p.nombre, p.responsable||"—", +p.fechaProgramada.slice(5,7), p.componenteDs44));
+  (CACHE.capacitaciones||[]).filter(c=>ptpEnAnio(c.fechaProgramada, anio)).forEach(c=>add("Capacitación", c.nombre, c.relator||"—", +c.fechaProgramada.slice(5,7), c.componenteDs44));
+  const planes = pcPlanes();
+  const cargos = new Set(planes.map(p=>p.cargo));
+  cargos.forEach(cargo=>{
+    const delAnio = planes.filter(p=>p.cargo===cargo && +p.anio===anio && +p.mes>0);
+    const base = planes.find(p=>p.cargo===cargo && !(+p.mes));
+    for(let m=1; m<=12; m++){
+      const pl = delAnio.find(p=>+p.mes===m) || (delAnio.length ? null : base);
+      (pl ? pl.actividades||[] : []).forEach(a=>{ const n = pcSem4(a.proy).reduce((s,x)=>s+x,0); for(let i=0;i<n;i++) add("Programa por cargo: "+cargo, a.nombre, cargo, m); });
+    }
+  });
+  return Array.from(filas.values()).sort((a,b)=>a.grupo.localeCompare(b.grupo) || a.nombre.localeCompare(b.nombre));
+}
+function ptpConstruirHtml(anio){
+  const esc = s => (s==null? "" : String(s)).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const rep = ptpReemplazos(anio), e = CACHE.empresa || {}, c = ptpConfig(), ev = ptpEvaluacion(anio), mi = miperVigente();
+  const T = k => ptpHtmlTexto(ptpTexto(k), rep, esc), titulo = k => esc(PTP_TEXTOS.find(x=>x.k===k).t.replace(/ \((introducción|texto modelo)\)$/,""));
+  const vers = ptpVersionesDe(anio).slice().reverse();
+  let h = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>Programa de Trabajo Preventivo ${anio} — ${esc(e.razonSocial||"")}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
+<style>
+  body{font-family:Calibri, Arial, sans-serif; font-size:10.5pt; color:#111;}
+  h1{font-size:20pt; text-align:center; margin:4px 0;} h2{font-size:13.5pt; color:#1f4e78; border-bottom:1px solid #2a78d6; padding-bottom:3px; margin-top:22px;}
+  h3{font-size:11pt; margin:12px 0 4px; color:#1f4e78;} p{margin:4px 0 6px; text-align:justify;} ul{margin:2px 0 6px 18px;}
+  table{border-collapse:collapse; width:100%; margin:6px 0 10px;} td,th{border:1px solid #999; padding:4px 5px; font-size:8.5pt; vertical-align:top;}
+  th{background:#1f4e78; color:#fff;} .mes{text-align:center; width:22px;} .vacio{color:#666; font-style:italic;}
+  .portada{text-align:center; margin-bottom:18px;} .firma{margin-top:46px;} .firma-linea{border-top:1px solid #000; width:260px; margin:0 auto;}
+  .pie{font-size:8pt; color:#888; margin-top:28px; text-align:center;}
+  @media print{ h2{page-break-after:avoid;} table{page-break-inside:auto;} tr{page-break-inside:avoid;} }
+</style></head><body>
+<div class="portada"><p><strong>${esc(e.razonSocial||"—")}</strong> · RUT ${esc(e.rut||"—")}</p><p>${esc(datosEmpresaLineaPdf()||"")}</p>
+<h1>PROGRAMA DE TRABAJO PREVENTIVO ${anio}</h1><p>Decreto Supremo N° 44 — artículo 8</p>
+<table><tr><td><strong>Basado en la MIPER</strong></td><td>${mi?`Versión ${esc(mi.version)} del ${esc(fmtDate(mi.fecha||mi.fechaCreacion))}`:"Sin versión emitida"}</td></tr>
+<tr><td><strong>Versión del programa</strong></td><td>${vers.length?esc(vers[vers.length-1].version):"Borrador sin aprobar"}</td></tr>
+<tr><td><strong>Elaborado por</strong></td><td>${esc(c.elaboradoPor||"—")}</td></tr>
+<tr><td><strong>Aprobado por</strong></td><td>${esc(c.representanteLegal||"—")}, representante legal</td></tr>
+<tr><td><strong>Fecha de generación</strong></td><td>${esc(fmtDate(vsIso(new Date())))}</td></tr></table></div>`;
+  h += `<h2>${titulo("presentacion")}</h2>${T("presentacion")}<h2>${titulo("alcance")}</h2>${T("alcance")}`;
+  const pol = ptpPoliticaVigente();
+  h += `<h2>3. Política de Seguridad y Salud en el Trabajo</h2>` + (pol && pol.contenido && pol.contenido.trim() ? ptpHtmlTexto(pol.contenido, rep, esc) + `<p><em>Fuente: ${esc(pol.nombre||"Política de SST")} v${esc(pol.version||"—")} (Control documental).</em></p>` : T("politica"));
+  h += `<p><strong>${esc(rep["REPRESENTANTE LEGAL"])}</strong><br>Representante legal — ${esc(rep["EMPRESA"])}<br>${esc(rep["CIUDAD"])}, ${esc(rep["FECHA DE APROBACIÓN"])}</p>`;
+  h += `<h2>${titulo("responsabilidades")}</h2>${T("responsabilidades")}`;
+  const miembros = (CACHE.cphysMiembros||[]).filter(m=>!m.fechaTermino || daysUntil(m.fechaTermino)>=0);
+  if(miembros.length) h += `<h3>Integrantes del Comité Paritario de Higiene y Seguridad</h3>` + ptpTabla(["Nombre","Representación","Calidad","Cargo"], miembros.map(m=>[m.nombre, m.representacion==="empresa"?"Empresa":m.representacion==="trabajadores"?"Trabajadores":(m.representacion||"—"), m.calidad||"—", m.cargo||"—"]), "", esc);
+  h += `<h2>${titulo("metodologia")}</h2>${T("metodologia")}`;
+  // 6. Antecedentes
+  const ind = ev.ind;
+  h += `<h2>6. Antecedentes de la empresa</h2>${T("antecedentes")}` + ptpTabla(["Antecedente","Valor"], [
+    ["Razón social", e.razonSocial], ["RUT", e.rut], ["Giro / rubro", e.rubro], ["Dirección", e.direccion], ["Representante legal", c.representanteLegal],
+    ["Organismo administrador", e.organismoAdministrador], ["N° de adherente", e.numAdherente], ["N° de trabajadores", e.numTrabajadores || (CACHE.trabajadores||[]).length],
+    [`Dotación promedio ${ev.prev}`, ind.mesesConDatos ? ind.promTrabajadores : "Sin horas-hombre registradas"], [`Horas-hombre ${ev.prev}`, ind.totalHH ? ind.totalHH.toLocaleString("es-CL") : "—"],
+    [`Accidentes con tiempo perdido ${ev.prev}`, ind.totalCTP], [`Tasa de accidentabilidad ${ev.prev}`, ind.mesesConDatos ? ind.indiceAcc+" %" : "—"],
+    [`Tasa de frecuencia ${ev.prev}`, ind.totalHH ? ind.tf : "—"], [`Tasa de gravedad ${ev.prev}`, ind.totalHH ? ind.tg : "—"],
+  ].map(([a,b])=>[a, b===undefined||b===null||b===""?"—":b]), "", esc);
+  // 7. Evaluación
+  h += `<h2>7. Evaluación de la gestión del año ${ev.prev}</h2>${T("evaluacion")}` + ptpTabla(["Aspecto evaluado","Resultado"], [
+    ["Actividades del programa realizadas / programadas", `${ev.actsReal} / ${ev.actsProg} (${ptpPct(ev.actsReal, ev.actsProg)})`],
+    ["Capacitaciones realizadas / programadas", `${ev.capsReal} / ${ev.capsProg} (${ptpPct(ev.capsReal, ev.capsProg)})`],
+    ["Cumplimiento promedio del programa por cargo", ev.pcProm===null ? "Sin hojas mensuales" : Math.round(ev.pcProm*100)+"% ("+ev.pcHojas+" hoja(s))"],
+    ["Medidas del plan de acción de la MIPER (actual)", `${ev.planCumplidas} cumplidas, ${ev.planPendientes} pendientes, ${ev.planAtrasadas} atrasadas de ${ev.planTotal}`],
+    ["Accidentes e incidentes registrados", `${ind.totalCTP} con tiempo perdido, ${ind.totalSTP} sin tiempo perdido, ${ind.totalTrayecto} de trayecto, ${ind.totalIncidentes} incidentes, ${ind.totalEnfermedad} enfermedades profesionales`],
+  ], "", esc);
+  if(ev.inds.length) h += `<h3>Indicadores de gestión ${ev.prev}</h3>` + ptpTabla(["Indicador","Resultado anual","Meta","Estado"], ev.inds.map(i=>[i.nombre, i.kpi===null?"Sin datos":(Math.round(i.kpi*10)/10)+"", i.meta, OBJ_ESTADO_LABEL[i.estado]||"—"]), "", esc);
+  h += `<h3>Medidas de mejora para ${anio}</h3><p>________________________________________________________________________________</p><p>________________________________________________________________________________</p>`;
+  // 8. Objetivos
+  const objs = objObjetivosOrdenados(), indsAct = objIndicadores().filter(i=>i.activo!==false);
+  h += `<h2>8. Objetivos, metas e indicadores ${anio}</h2>${T("objetivos")}` + ptpTabla(["Objetivo","Indicador","Fórmula","Frecuencia","Meta"], indsAct.map(i=>{ const o = objs.find(x=>x.id===i.objetivoId); return [o?o.nombre:"—", i.nombre, i.formula||"—", i.frecuencia||"Mensual", objMetaTexto(i)]; }), "Sin indicadores registrados en Objetivos e indicadores.", esc);
+  // 9. Medidas MIPER
+  const filasMed = [];
+  (CACHE.matriz||[]).forEach(m=>{
+    const nivel = nivelLabel(nivelRiesgoLinea(m)), lugar = `${areaName(m.areaId)} / ${m.actividad||"—"}`;
+    ptpControles(m).forEach(ct=>filasMed.push([lugar, m.peligro||"—", nivel, `${ct.jerarquia||"?"}) ${ct.texto||""}`, ct.responsable||"Sin responsable", ct.plazo?fmtDate(ct.plazo):"Sin plazo", "Control de la MIPER"]));
+  });
+  (CACHE.planAccionMatriz||[]).forEach(p=>{
+    const m = (CACHE.matriz||[]).find(x=>x.id===p.matrizId);
+    filasMed.push([m?`${areaName(m.areaId)} / ${m.actividad||"—"}`:"—", m?m.peligro||"—":"—", m?nivelLabel(nivelRiesgoLinea(m)):"—", p.actividad||"—", p.responsable||"Sin responsable", p.plazo?fmtDate(p.plazo):"Sin plazo", "Plan de acción: "+paEstadoLabel(p)]);
+  });
+  h += `<h2>9. Medidas preventivas y correctivas según la MIPER</h2>${T("medidas")}` + ptpTabla(["Área / actividad","Peligro","Nivel","Medida (jerarquía)","Responsable","Plazo","Origen / estado"], filasMed, "La MIPER no tiene medidas de control registradas.", esc);
+  // 10. Programa anual
+  const gantt = ptpGantt(anio);
+  h += `<h2>10. Programa anual de actividades ${anio}</h2>${T("programa")}`;
+  if(!gantt.length) h += `<p class="vacio">No hay actividades programadas para ${anio} en Programa de seguridad, Capacitación ni Programa por cargo.</p>`;
+  else {
+    const grupos = Array.from(new Set(gantt.map(f=>f.grupo)));
+    grupos.forEach(g=>{
+      h += `<h3>${esc(g)}</h3><table><tr><th>Actividad</th><th>Responsable</th>${OBJ_MESES.map(m=>`<th class="mes">${m.charAt(0)}</th>`).join("")}</tr>`;
+      gantt.filter(f=>f.grupo===g).forEach(f=>{ h += `<tr><td>${esc(f.nombre)}${f.comp?` <strong>[${esc(PTP_COMP_CORTO[f.comp])}]</strong>`:""}</td><td>${esc(f.resp)}</td>${f.meses.map(n=>`<td class="mes">${n?(n>1?"X"+n:"X"):""}</td>`).join("")}</tr>`; });
+      h += `</table>`;
+    });
+  }
+  // 11. Capacitación
+  const capsAnio = (CACHE.capacitaciones||[]).filter(x=>ptpEnAnio(x.fechaProgramada, anio)).sort((a,b)=>String(a.fechaProgramada).localeCompare(String(b.fechaProgramada)));
+  h += `<h2>11. Información y capacitación</h2>${T("capacitacion")}<h3>Plan de capacitación ${anio}</h3>` + ptpTabla(["Capacitación","Tipo","Fecha","Horas","Relator","Dirigida a"], capsAnio.map(x=>[x.nombre, x.tipo||"—", fmtDate(x.fechaProgramada), x.horas||"—", x.relator||"—", typeof capDirigidaTexto==="function"?capDirigidaTexto(x):"—"]), `Sin capacitaciones programadas para ${anio}.`, esc);
+  const cursos = CACHE.cursosObligatorios||[];
+  if(cursos.length) h += `<h3>Cursos obligatorios</h3>` + ptpTabla(["Curso","Horas","Vigencia","Aplica a"], cursos.map(x=>[x.nombre, x.horas||"—", x.vigenciaAnios?x.vigenciaAnios+" año(s)":"No vence", (x.aplicaA||[]).map(r=>r==="todos"?"Todos":(TRAB_ROL_LABEL[r]||r)).join(", ")||"—"]), "", esc);
+  // 12. Vigilancia
+  const protos = protocolosAplicables(), vctx = vsCtx();
+  h += `<h2>12. Vigilancia de la salud</h2>${T("vigilancia")}` + ptpTabla(["Protocolo","Expuestos activos","Exámenes vigentes","Por vencer","Vencidos / sin examen","Integrantes del CDA"], protos.map(p=>{ const r = vsResumen(p.id, vctx); return [vsEtiqueta(p), r.activos, r.vigentes, r.porVencer, (r.vencidos||0)+(r.sinExamen||0), typeof cdaIntegrantesVigentes==="function" ? cdaIntegrantesVigentes(p.id).map(x=>cdaIntNombre(x)).join(", ")||"—" : "—"]; }), "No hay protocolos de vigilancia aplicables registrados.", esc);
+  // 13. Emergencias
+  const sims = (CACHE.grdSimulacros||[]).filter(s=>ptpEnAnio(s.fecha, anio) || ptpEnAnio(s.fecha, anio-1)).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
+  h += `<h2>13. Preparación y respuesta ante emergencias</h2>${T("emergencias")}` + ptpTabla(["Fecha","Ejercicio","Amenaza","Participantes"], sims.map(s=>{ const am = (CACHE.grdAmenazas||[]).find(a=>a.id===s.amenazaId); return [fmtDate(s.fecha), s.tipo==="simulacro"?"Simulacro":"Simulación", am?grdAmenazaNombre(am):"—", s.participantes||0]; }), `Sin simulacros registrados en ${anio-1} ni ${anio}: programa al menos uno en el punto 10.`, esc);
+  // 14. d, e, f
+  const comp = ptpActividadesComponente(anio);
+  h += `<h2>14. Promoción de la salud y prevención de riesgos específicos (artículo 8, letras d, e y f)</h2>`;
+  [["alcohol_drogas","d) Prevención del consumo de alcohol y drogas"],["vida_saludable","e) Estilo de vida y alimentación saludables"],["conduccion","f) Conducción de vehículos motorizados"]].forEach(([k,t])=>{
+    h += `<h3>${esc(t)}</h3>${T(k)}` + ptpTabla(["Actividad","Fecha","Responsable","Origen"], comp[k].sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))).map(a=>[a.nombre, fmtDate(a.fecha), a.responsable||"—", a.origen]), `Sin actividades del ${anio} marcadas con este componente.`, esc);
+  });
+  h += `<h2>${titulo("seguimiento")}</h2>${T("seguimiento")}`;
+  h += `<h2>${titulo("aprobacion")}</h2>${T("aprobacion")}` + ptpTabla(["Versión","Fecha de aprobación","Aprobado por","Motivo","Difusión","Envío al Comité"], vers.map(v=>[v.version, fmtDate(v.fechaAprobacion), v.aprobadoPor||"—", v.motivo||"—", v.fechaDifusion?fmtDate(v.fechaDifusion):"Pendiente", v.fechaEnvioComite?fmtDate(v.fechaEnvioComite):"Pendiente"]), "Sin versiones aprobadas registradas (borrador).", esc);
+  h += `<div class="firma"><div class="firma-linea"></div><p style="text-align:center;"><strong>${esc(rep["REPRESENTANTE LEGAL"])}</strong><br>Representante legal — ${esc(rep["EMPRESA"])}<br>Fecha: ${esc(rep["FECHA DE APROBACIÓN"])}</p></div>`;
+  h += `<p class="pie">Programa de Trabajo Preventivo ${anio} — ${esc(e.razonSocial||"")} — generado por la app de Prevención de Riesgos</p></body></html>`;
+  return h;
+}
+function ptpDescargar(modo){
+  const anio = ptpAnioSel(), html = ptpConstruirHtml(anio);
+  if(modo==="ver"){
+    const w = window.open("", "_blank");
+    if(!w){ alert("El navegador bloqueó la ventana: permite las ventanas emergentes para ver el documento."); return; }
+    w.document.open(); w.document.write(html.replace("</body>", `<script>setTimeout(function(){ try{ window.print(); }catch(e){} }, 600);<\/script></body>`)); w.document.close();
+    return;
+  }
+  const blob = new Blob(["﻿", html], {type:"application/msword"});
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = `Programa_Trabajo_Preventivo_${anio}_${((CACHE.empresa&&CACHE.empresa.razonSocial)||"Empresa").replace(/[^a-zA-Z0-9]+/g,"_")}.doc`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(()=>URL.revokeObjectURL(url), 2000);
 }
 document.getElementById("filterPgEstado").addEventListener("change", renderProgramaTable);
 document.getElementById("filterPgTodas").addEventListener("change", renderProgramaTable);
@@ -22541,9 +23067,9 @@ on(document.getElementById("saveCapBtn"), "click", async () => {
   if(capEditingId){
     const anterior = CACHE.capacitaciones.find(c=>c.id===capEditingId);
     if(!anterior){ alert("La capacitación que estabas editando ya no existe."); capResetForm(); return; }
-    rec = {...anterior, nombre, tipo, fechaProgramada, horas, relator, documentoId, dirigidaA};
+    rec = {...anterior, nombre, tipo, fechaProgramada, horas, relator, documentoId, dirigidaA, componenteDs44: document.getElementById("capComponente").value || ""};
   } else {
-    rec = {id:uid(), nombre, tipo, fechaProgramada, fechaRealizada:null, horas, relator, documentoId, participantes:[], dirigidaA};
+    rec = {id:uid(), nombre, tipo, fechaProgramada, fechaRealizada:null, horas, relator, documentoId, participantes:[], dirigidaA, componenteDs44: document.getElementById("capComponente").value || ""};
   }
   capSincronizarParticipantes(rec, dirigidaA);
   capActualizarRealizada(rec);
@@ -22657,7 +23183,7 @@ on(document.getElementById("capDirPersonasLista"), "click", (e)=>{
 });
 function capResetForm(){
   capEditingId = null; capDirPersonas = []; capDirCargosSel = [];
-  ["capNombre","capFecha","capHoras","capRelator"].forEach(id=>document.getElementById(id).value="");
+  ["capNombre","capFecha","capHoras","capRelator","capComponente"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("capDocumento").value = "";
   document.querySelector('input[name="capDirigida"][value="ninguno"]').checked = true;
   document.getElementById("saveCapBtn").textContent = "Agregar al plan";
@@ -22674,6 +23200,7 @@ function capStartEdit(id){
   document.getElementById("capHoras").value = c.horas || "";
   document.getElementById("capRelator").value = c.relator || "";
   document.getElementById("capDocumento").value = c.documentoId || "";
+  document.getElementById("capComponente").value = c.componenteDs44 || "";
   const d = c.dirigidaA || {tipo:"ninguno", cargos:[], personasIds:[]};
   capDirPersonas = (d.personasIds||[]).slice(); capDirCargosSel = (d.cargos||[]).slice();
   const radio = document.querySelector(`input[name="capDirigida"][value="${d.tipo||"ninguno"}"]`) || document.querySelector('input[name="capDirigida"][value="ninguno"]');
@@ -31418,6 +31945,7 @@ async function refreshAll(){
   renderPgFiltros();
   renderProgramaTable();
   renderProgramaCumplimientoPorResponsable();
+  try{ renderPtp(); }catch(e){ console.error("Programa DS 44:", e); }
   renderCapFiltros();
   renderCapacitacionesList();
   renderCapCumplimientoPorResponsable();
