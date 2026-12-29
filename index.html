@@ -1880,6 +1880,20 @@
       </table>
     </div></div>
 
+    <div class="card">
+      <div class="card-header-row" id="hdrTme"><h2>Asistente del Protocolo TME — identificación por puesto de trabajo</h2><button class="collapse-toggle" id="toggleTme" type="button" aria-label="Contraer o expandir">▾</button></div><div class="collapsible-body" id="bodyTme">
+      <div class="desc">Paso a paso del <strong>Protocolo de Vigilancia Ocupacional por Factores de Riesgo de Trastornos Musculoesqueléticos V3</strong> (MINSAL, Res. Ex. 1697, vigente desde el 25-02-2026): trabajo repetitivo, posturas, manejo manual de carga (con la Guía Técnica MMC), pacientes y vibraciones. Usted caracteriza el puesto, saca fotos y anota lo que mide (grados del Angle Meter, pesos, alturas, tiempos); la app responde las tablas oficiales de identificación inicial y avanzada y entrega el resultado: <strong>aceptable</strong> (revisión en 3 años), <strong>crítico</strong> (intervenir en máximo 90 días) o <strong>intermedio</strong> (pedir la evaluación con ART, REBA, MAC, RAPP, etc. a su mutualidad). En micro y pequeñas empresas la identificación avanzada se hace junto con la mutualidad.</div>
+      <div class="toolbar">
+        <button class="btn" id="tmeNuevoBtn" type="button">Nueva identificación de puesto</button>
+        <div class="field"><label style="display:flex;gap:6px;align-items:center;font-weight:400;margin-top:22px;"><input type="checkbox" id="tmeVerAnteriores" style="width:auto;min-height:auto;"> Ver también identificaciones anteriores</label></div>
+      </div>
+      <div style="overflow-x:auto;"><table>
+        <thead><tr><th>Puesto</th><th>Fecha</th><th>Factores de riesgo</th><th>Resultado</th><th>Próxima acción</th><th></th></tr></thead>
+        <tbody id="tmeTable"></tbody>
+      </table></div>
+      <div id="tmeEditor" style="display:none;margin-top:18px;border-top:2px solid #2a78d6;padding-top:12px;"></div>
+    </div></div>
+
     <div class="card vs-oculta">
       <div class="card-header-row" id="hdrTmert"><h2 id="tmertFormTitle">Herramienta TMERT — Trastornos Musculoesqueléticos Relacionados al Trabajo</h2><button class="collapse-toggle" id="toggleTmert" type="button" aria-label="Contraer o expandir">▾</button></div>
       <div class="collapsible-body" id="bodyTmert">
@@ -4714,7 +4728,7 @@
    ========================================================= */
 const DB_NAME = "prevencion_riesgos_db";
 const DB_VERSION = 50;
-const STORES = ["empresa","areas","trabajadores","protocolos","inspecciones","matriz","examenes","checklists","programa","capacitaciones","accidentes","horasHombre","matrizHistorial","catalogosExtra","epp","planoRiesgos","estudioEpp","medidasControlVS","cumplimientoLegal","bitacoraProtocolo","ganttProtocolo","infractores","rankingVelocidad","astRegistros","tmertRegistros","arbolesCausales","riohys","documentos","cphysMiembros","cphysReuniones","correosResponsables","cphysPrograma","cphysCapacitaciones","grdAmenazas","grdComite","grdPlanRespuesta","grdSimulacros","grdPlanAccion","grdPlanEmergencia","grdExtintores","registroExtintores","iapRegistros","accesoPerfiles","accesoUsuarios","levantamientos","compromisosItems","compromisosRegistros","planAccionMatriz","eppStock","accInvestigaciones","ds44Obligaciones","ds44Cumplimiento","cursosObligatorios","trabajadorCursos","ds67Evaluaciones","cphysAcuerdos","irlCargos","irlEntregas","riohysEntregas","diagnosticos","izajeCarga","transitoInvestigaciones","programaPlantillas","programaCargo","programaPersonas","programaConductual","vsExpuestos","vsCda","vsEvaluaciones","vsMovimientos","matrizVersiones","vsExamenesOcup","objetivosGestion","indicadoresGestion","medidasIndicadores","cphysComisiones","compromisosAsesoria","cphysInvestigaciones","cphysDocumentos","cphysChequeos","cphysChequeoItems","trabajadorDocumentos","vsCdaIntegrantes","ptpConfig","ptpVersiones"];
+const STORES = ["empresa","areas","trabajadores","protocolos","inspecciones","matriz","examenes","checklists","programa","capacitaciones","accidentes","horasHombre","matrizHistorial","catalogosExtra","epp","planoRiesgos","estudioEpp","medidasControlVS","cumplimientoLegal","bitacoraProtocolo","ganttProtocolo","infractores","rankingVelocidad","astRegistros","tmertRegistros","arbolesCausales","riohys","documentos","cphysMiembros","cphysReuniones","correosResponsables","cphysPrograma","cphysCapacitaciones","grdAmenazas","grdComite","grdPlanRespuesta","grdSimulacros","grdPlanAccion","grdPlanEmergencia","grdExtintores","registroExtintores","iapRegistros","accesoPerfiles","accesoUsuarios","levantamientos","compromisosItems","compromisosRegistros","planAccionMatriz","eppStock","accInvestigaciones","ds44Obligaciones","ds44Cumplimiento","cursosObligatorios","trabajadorCursos","ds67Evaluaciones","cphysAcuerdos","irlCargos","irlEntregas","riohysEntregas","diagnosticos","izajeCarga","transitoInvestigaciones","programaPlantillas","programaCargo","programaPersonas","programaConductual","vsExpuestos","vsCda","vsEvaluaciones","vsMovimientos","matrizVersiones","vsExamenesOcup","objetivosGestion","indicadoresGestion","medidasIndicadores","cphysComisiones","compromisosAsesoria","cphysInvestigaciones","cphysDocumentos","cphysChequeos","cphysChequeoItems","trabajadorDocumentos","vsCdaIntegrantes","ptpConfig","ptpVersiones","tmeEvaluaciones"];
 let db;
 let storageMode = "indexeddb"; // "indexeddb" | "localstorage" | "memory" | "api"
 let memStore = {};
@@ -20493,6 +20507,7 @@ function renderVigilancia(){
   renderVsCons();
   renderVsOcup();
   renderVsCda();
+  try{ renderTme(); }catch(e){ console.error("Asistente TME:", e); }
   vsActualizarInsignias();
   subpestanasAplicar("vigilancia");
   vsAsegurarProtocolos().then(a=>vsAsegurarLineaBase().then(b=>{ if(a||b) renderVigilancia(); }));
@@ -20504,6 +20519,8 @@ subpestanasCrear("vigilancia", [
     badge:()=>{ const g = vsGlobal(); return g.cambios ? {texto:`${g.cambios} cambio${g.cambios===1?"":"s"} de puesto`, nivel:"y"} : null; }},
   {key:"evaluacion", icono:"buscar", label:"Evaluación y medidas", desc:"Evaluación ambiental por puesto, medidas correctoras y cierre de casos", hdrs:["hdrVsEval","hdrVsMedidas"],
     badge:()=>{ const g = vsGlobal(), n = g.evalVencidas+g.casosRojos+g.medidasAtrasadas; return n ? {texto:`${n} por atender`, nivel:"r"} : null; }},
+  {key:"tme", icono:"pulso", label:"Asistente TME", desc:"Protocolo TME V3 paso a paso: posturas, carga, repetitivo y vibraciones, con fotos, cálculo y medidas", hdrs:["hdrTme"],
+    badge:()=>{ try{ return tmeBadge(); }catch(e){ return null; } }},
   {key:"ocupacionales", icono:"registro", label:"Exámenes ocupacionales", desc:"Pre-ocupacionales y ocupacionales: factor de riesgo, vencimiento, aptitud y examen de drogas", hdrs:["hdrVsOcup"],
     badge:()=>{ const g = vsGlobal(); return g.ocupVencidos ? {texto:`${g.ocupVencidos} vencido${g.ocupVencidos===1?"":"s"}`, nivel:"r"} : (g.ocupPorVencer ? {texto:`${g.ocupPorVencer} por vencer`, nivel:"y"} : null); }},
   {key:"cda", icono:"documento", label:"CDA por protocolo", desc:"Comité de Aplicación de cada protocolo y sus actas", hdrs:["hdrVsCda"],
@@ -20520,6 +20537,823 @@ setupCollapsible("hdrVsFiscal", "bodyVsFiscal", "toggleVsFiscal", "collapsed_vsF
 setupCollapsible("hdrVsEval", "bodyVsEval", "toggleVsEval", "collapsed_vsEval");
 setupCollapsible("hdrVsMedidas", "bodyVsMedidas", "toggleVsMedidas", "collapsed_vsMedidas");
 setupCollapsible("hdrVsCda", "bodyVsCda", "toggleVsCda", "collapsed_vsCda");
+setupCollapsible("hdrTme", "bodyTme", "toggleTme", "collapsed_tme");
+
+
+/* =========================================================
+   ASISTENTE DEL PROTOCOLO TME (MINSAL, Res. Ex. 1697, V3, vigente desde
+   el 25-02-2026). Vigilancia ambiental a cargo de la empresa:
+   caracterización del puesto (Anexo I), Identificación Inicial (Tabla I)
+   e Identificación Avanzada (Tablas II-VII del protocolo; para MMC,
+   Tablas 3-6 de la Guía Técnica MMC de la Subsecretaría de Previsión
+   Social). La Evaluación Inicial/Avanzada (ART, REBA/OWAS, MAC/V-MAC,
+   RAPP, MAPO, OCRA, NIOSH...) es del organismo administrador: aquí solo
+   se registra su resultado.
+   Store "tmeEvaluaciones": un registro por puesto de trabajo
+   {id, fecha, areaId, puesto, evaluador, jornadaHoras, descripcion,
+    trabajadoresIds[], tareas:[{id, nombre, descripcion, horasDia,
+      fotos:[{nombre,data,nota}], ini:{factor:"SI"|"NO"},
+      f:{factor:{d:{dato:valor}, r:{preguntaId:"SI"|"NO"|"NA"},
+         oal:{metodo,nivel,fecha,archivoNombre,archivoData}}}}],
+    medidas:[{id,texto,jerarquia,tipo,responsable,plazo,estado}],
+    firmas:{empleador,trabajadoresCphs,trabajadoresArea}, fechaInformeTrabajadores,
+    listadoActualizado, fechaCreacion}
+   Las respuestas automáticas salen de los datos medidos (grados del
+   goniómetro/angle meter, tiempos, pesos); r solo guarda lo que el
+   evaluador fija a mano y siempre prevalece.
+   ========================================================= */
+const TME_FACTORES = {
+  repetitivo:{t:"Trabajo repetitivo de miembros superiores", corto:"Repetitivo EESS"},
+  postura:{t:"Posturas de trabajo estáticas o forzadas", corto:"Posturas"},
+  mmcLev:{t:"MMC: levantamiento, descenso o transporte de más de 3 kg", corto:"MMC levantamiento"},
+  mmcEmp:{t:"MMC: empuje o arrastre de cargas", corto:"MMC empuje/arrastre"},
+  pacientes:{t:"Manejo manual de personas o pacientes", corto:"Pacientes"},
+  vibCuerpo:{t:"Vibración de cuerpo completo", corto:"Vibración cuerpo"},
+  vibMano:{t:"Vibración del segmento mano-brazo", corto:"Vibración mano-brazo"},
+};
+const TME_INICIAL = {
+  repetitivo:"¿Existe una o más tareas donde use las manos y miembros superiores con una duración total de una hora o más en la jornada y 5 o más horas a la semana? (armar, limpiar, apretar, cortar, presionar, atornillar, digitar…). Tarea repetitiva: ciclo menor a 30 s o los mismos movimientos más del 50% del ciclo.",
+  postura:"¿Existen posturas estáticas de cabeza/cuello, tronco, miembros superiores o inferiores mantenidas más de 4 segundos? (cabeza inclinada o rotada, hombros por delante de las caderas, tronco rotado o inclinado para sostener o mover objetos)",
+  mmcLev:"¿Existe levantamiento, descenso o transporte manual de un objeto de más de 3 kg? (levanta, sostiene, transporta, apila, paletiza)",
+  mmcEmp:"¿Existe empuje o arrastre de una carga con el cuerpo completo, con 1 o 2 manos? (carros, plataformas con ruedas, carretillas, transpaletas manuales; no incluye equipos motorizados conducidos)",
+  pacientes:"¿Se realiza alguna actividad que requiere fuerza para empujar, tirar, levantar, descender, transferir o sostener a una persona o parte de su cuerpo?",
+  vibCuerpo:"¿Están los trabajadores expuestos a vibraciones de cuerpo entero perceptibles? (de pie o sentado sobre maquinaria pesada o en conducción)",
+  vibMano:"¿Hay contacto con una fuente de vibración perceptible en manos y brazos? (herramientas neumáticas o eléctricas, atornilladores, martillos, taladros percutores)",
+};
+const TME_GRUPOS_PESO = {h18_45:["Hombres de 18 a 45 años",25], m18_45:["Mujeres de 18 a 45 años",20], h_otro:["Hombres menores de 18 o mayores de 45",20], m_otro:["Mujeres menores de 18 o mayores de 45",15], embarazada:["Mujer embarazada",3]};
+const tmeN = v => (v===""||v===null||v===undefined||isNaN(+v)) ? null : +v;
+const tmeB = v => v===true||v==="si" ? true : (v===false||v==="no" ? false : null);
+/* auto(d) devuelve true (SÍ), false (NO), "NA" o null (sin datos suficientes). */
+const TME_DATOS = {
+  repetitivo: [
+    {k:"horasRepetitivas", l:"Duración total de las tareas repetitivas en la jornada", u:"horas", t:"num"},
+    {k:"pctMovimiento", l:"Tiempo en que los miembros superiores están en movimiento, sobre la duración de la tarea repetitiva", u:"%", t:"num"},
+    {k:"pctCodoSobreHombro", l:"Tiempo con el codo sobre el nivel del hombro", u:"%", t:"num"},
+    {k:"pctPinza", l:"Tiempo con agarre en pinza (con la punta de los dedos)", u:"%", t:"num"},
+    {k:"borgMax", l:"Esfuerzo máximo percibido por el trabajador (Escala de Borg CR-10, 0 a 10)", u:"0-10", t:"num"},
+    {k:"horasEsfuerzoModerado", l:"Tiempo con esfuerzo moderado (Borg hasta 4)", u:"horas", t:"num"},
+    {k:"pctFuerzaMax", l:"Tiempo con esfuerzo máximo (Borg 5 o más)", u:"%", t:"num"},
+    {k:"pausas", l:"Pausas programadas en el turno, sin contar la colación", u:"n°", t:"num"},
+    {k:"colacion", l:"¿Hay pausa de colación?", t:"bool"},
+    {k:"noContables", l:"¿Las acciones de los brazos son tan rápidas que no se pueden contar a simple vista?", t:"bool"},
+  ],
+  postura: [
+    {k:"troncoFlex", l:"Flexión de tronco (inclinación hacia adelante)", u:"°", t:"num", ang:true},
+    {k:"troncoMin", l:"Tiempo continuo con el tronco flectado", u:"min", t:"num"},
+    {k:"troncoApoyado", l:"¿El tronco está totalmente apoyado?", t:"bool"},
+    {k:"troncoExt", l:"¿Hay extensión de tronco (inclinación hacia atrás)?", t:"bool"},
+    {k:"simetrico", l:"¿Tronco y cuello simétricos (sin rotación ni inclinación lateral)?", t:"bool"},
+    {k:"rangosExtremos", l:"¿Tronco o cuello en rangos extremos?", t:"bool"},
+    {k:"cuelloFlex", l:"Flexión de cuello (cabeza inclinada hacia adelante)", u:"°", t:"num", ang:true},
+    {k:"cuelloMin", l:"Tiempo continuo con el cuello flectado", u:"min", t:"num"},
+    {k:"cuelloExt", l:"¿Hay extensión de cuello (cabeza hacia atrás)?", t:"bool"},
+    {k:"cuelloApoyado", l:"¿La cabeza está apoyada cuando se extiende?", t:"bool"},
+    {k:"sentado", l:"¿La tarea se hace sentado?", t:"bool"},
+    {k:"lumbarForzada", l:"Sentado: ¿la espalda baja pierde su curvatura natural (postura forzada)?", t:"bool"},
+    {k:"brazoElev", l:"Elevación del brazo respecto al tronco (miembro con más exigencia)", u:"°", t:"num", ang:true},
+    {k:"brazoApoyado", l:"¿El brazo está totalmente apoyado?", t:"bool"},
+    {k:"hombrosElevados", l:"¿Hombros levantados o encogidos?", t:"bool"},
+    {k:"hombroMin", l:"Tiempo continuo con hombros o brazos levantados", u:"min", t:"num"},
+    {k:"brazosIncomodos", l:"¿Los trabajadores relatan posturas de brazos muy incómodas?", t:"bool"},
+    {k:"codoExtremo", l:"¿Flexión/extensión extrema de codo o rotación extrema de antebrazo?", t:"bool"},
+    {k:"munecaGiro", l:"¿Giro extremo de muñeca (pronación/supinación)?", t:"bool"},
+    {k:"munecaDesv", l:"¿Desviación extrema de muñeca (cubital/radial)?", t:"bool"},
+    {k:"rodillaFlexExtrema", l:"¿Flexión extrema de rodilla (cuclillas o sentado en los talones)?", t:"bool"},
+    {k:"rodillaFlexPie", l:"De pie: ¿rodilla en flexión leve sostenida?", t:"bool"},
+    {k:"tobilloNoNeutro", l:"¿Tobillo fuera de posición neutra?", t:"bool"},
+    {k:"tobilloExtremo", l:"¿Tobillo en flexión o extensión extrema?", t:"bool"},
+    {k:"cuclillas", l:"¿Posiciones en cuclillas o arrodillado?", t:"bool"},
+    {k:"rodillaSentadoAng", l:"Sentado: ángulo de la rodilla", u:"°", t:"num", ang:true},
+  ],
+  mmcLev: [
+    {k:"peso", l:"Peso de la carga más pesada", u:"kg", t:"num"},
+    {k:"grupo", l:"Grupo de trabajadores que la manipulan (el más exigente)", t:"sel", op:Object.fromEntries(Object.entries(TME_GRUPOS_PESO).map(([k,v])=>[k,v[0]]))},
+    {k:"frecuencia", l:"Frecuencia de levantamientos o descensos", u:"por minuto", t:"num"},
+    {k:"continuoMin", l:"Duración continua de la tarea de levantamiento", u:"min", t:"num"},
+    {k:"alturaMin", l:"Altura de las manos más baja (inicio o fin)", u:"cm", t:"num"},
+    {k:"alturaMax", l:"Altura de las manos más alta (inicio o fin)", u:"cm", t:"num"},
+    {k:"distHorizontal", l:"Distancia horizontal del cuerpo a las manos (nudillos)", u:"cm", t:"num"},
+    {k:"asimetria", l:"¿Hay asimetría (cuerpo rotado, torsión o inclinación de tronco)?", t:"bool"},
+    {k:"asimetriaExtrema", l:"¿Rotación o inclinación extrema del tronco sin mover los pies?", t:"bool"},
+    {k:"cargaCerca", l:"¿La carga se mantiene cerca del cuerpo?", t:"bool"},
+    {k:"horasDia", l:"Duración total de la tarea en la jornada", u:"horas", t:"num"},
+    {k:"temperatura", l:"Temperatura del lugar", u:"°C", t:"num"},
+    {k:"ropaProtectora", l:"Con temperatura extrema: ¿usan ropa que protege?", t:"bool"},
+    {k:"pisoOk", l:"¿Piso regular, seco y estable?", t:"bool"},
+    {k:"espacioOk", l:"¿El espacio permite moverse sin posturas incómodas?", t:"bool"},
+    {k:"visibilidadOk", l:"¿El tamaño de la carga permite ver y moverse normalmente?", t:"bool"},
+    {k:"centroEstable", l:"¿El centro de gravedad de la carga es estable (no líquidos ni piezas sueltas)?", t:"bool"},
+    {k:"agarreOk", l:"¿La carga se puede tomar sin riesgo de cortes, compresión o quemaduras?", t:"bool"},
+    {k:"bordesAfilados", l:"¿La carga tiene bordes o protuberancias afiladas?", t:"bool"},
+    {k:"superficieTermica", l:"¿Las superficies de contacto están muy frías o muy calientes?", t:"bool"},
+    {k:"transporta", l:"¿La tarea incluye transporte de la carga?", t:"bool"},
+    {k:"distanciaTransporte", l:"Distancia de transporte por acción", u:"m", t:"num"},
+    {k:"acum8h", l:"Peso total transportado en la jornada (8 h)", u:"kg", t:"num"},
+    {k:"acum1h", l:"Peso total transportado en 1 hora", u:"kg", t:"num"},
+    {k:"acum1min", l:"Peso total transportado en 1 minuto", u:"kg", t:"num"},
+    {k:"posturasTransporte", l:"¿Hay posturas inadecuadas durante el transporte?", t:"bool"},
+  ],
+  mmcEmp: [
+    {k:"sexo", l:"Trabajadores que empujan o arrastran", t:"sel", op:{h:"Hombres", m:"Mujeres (o mixto)"}},
+    {k:"fuerzaInicial", l:"Dinamómetro: fuerza inicial (si se midió)", u:"kgf", t:"num"},
+    {k:"fuerzaSust", l:"Dinamómetro: fuerza de sustentación (si se midió)", u:"kgf", t:"num"},
+    {k:"borg", l:"Esfuerzo percibido en la tarea (Escala de Borg, 0 a 10)", u:"0-10", t:"num"},
+    {k:"horasDia", l:"Duración de las tareas de empuje/arrastre en la jornada", u:"horas", t:"num"},
+    {k:"temperatura", l:"Temperatura del lugar", u:"°C", t:"num"},
+    {k:"ropaProtectora", l:"Con temperatura extrema: ¿usan ropa que protege?", t:"bool"},
+    {k:"pisoOk", l:"¿Piso regular, compacto, seco, estable y sin pendiente?", t:"bool"},
+    {k:"viasOk", l:"¿Vías con espacio suficiente para desplazarse?", t:"bool"},
+    {k:"visibilidadOk", l:"¿El carro cargado permite ver y moverse normalmente?", t:"bool"},
+    {k:"cargaEstable", l:"¿La carga es estable?", t:"bool"},
+    {k:"agarreOk", l:"¿El carro se agarra sin riesgo de cortes, compresión o quemaduras (sin bordes peligrosos)?", t:"bool"},
+    {k:"ruedasBuenas", l:"¿Ruedas en buen estado?", t:"bool"},
+    {k:"ruedasAdecuadas", l:"¿Ruedas adecuadas al carro, peso y vías?", t:"bool"},
+    {k:"alturaOk", l:"¿La fuerza se aplica entre las caderas y la zona media del tronco?", t:"bool"},
+    {k:"troncoRecto", l:"¿Se empuja o arrastra con el tronco recto (sin flexión ni torsión)?", t:"bool"},
+    {k:"manosDelante", l:"¿Las manos están delante del cuerpo y entre los hombros?", t:"bool"},
+    {k:"levantaParcial", l:"¿Hay que levantar parcialmente la carga mientras se empuja o arrastra?", t:"bool"},
+    {k:"bruscos", l:"¿La fuerza se hace con movimientos bruscos o poco controlados?", t:"bool"},
+  ],
+  vibCuerpo: [], vibMano: [], pacientes: [],
+};
+const TME_PREG = {
+  repetitivo: {
+    a:[
+      {id:"r1", q:"¿Los miembros superiores trabajan menos del 50% de la duración total de la tarea repetitiva?", auto:d=>tmeN(d.pctMovimiento)===null?null:tmeN(d.pctMovimiento)<50},
+      {id:"r2", q:"¿Los codos se mantienen bajo el nivel de los hombros por al menos el 90% de la tarea repetitiva?", auto:d=>tmeN(d.pctCodoSobreHombro)===null?null:tmeN(d.pctCodoSobreHombro)<=10},
+      {id:"r3", q:"¿El esfuerzo moderado (Borg hasta 4) dura no más de 1 hora en la tarea repetitiva?", auto:d=>tmeN(d.horasEsfuerzoModerado)===null?null:tmeN(d.horasEsfuerzoModerado)<=1},
+      {id:"r4", q:"¿Hay ausencia de esfuerzo máximo (Borg 5 o más)?", auto:d=>tmeN(d.borgMax)===null?null:tmeN(d.borgMax)<5},
+      {id:"r5", q:"¿Hay pausas programadas (sin contar la colación)?", auto:d=>tmeN(d.pausas)===null?null:tmeN(d.pausas)>0},
+      {id:"r6", q:"¿La duración total de las tareas repetitivas es menor a 4 horas en la jornada?", auto:d=>tmeN(d.horasRepetitivas)===null?null:tmeN(d.horasRepetitivas)<4},
+    ],
+    c:[
+      {id:"rc1", q:"¿Las acciones de los brazos son tan rápidas que no se pueden contar con una simple observación?", auto:d=>tmeB(d.noContables)},
+      {id:"rc2", q:"¿Uno o ambos brazos trabajan con el codo sobre el hombro el 50% o más del tiempo repetitivo?", auto:d=>tmeN(d.pctCodoSobreHombro)===null?null:tmeN(d.pctCodoSobreHombro)>=50},
+      {id:"rc3", q:"¿Se usa agarre en pinza (punta de los dedos) más del 80% del trabajo repetitivo?", auto:d=>tmeN(d.pctPinza)===null?null:tmeN(d.pctPinza)>80},
+      {id:"rc4", q:"¿Se aplica fuerza máxima (Borg 5 o más) el 10% o más del tiempo repetitivo?", auto:d=>tmeN(d.pctFuerzaMax)===null?null:tmeN(d.pctFuerzaMax)>=10},
+      {id:"rc5", q:"¿No hay más de una pausa (incluida la colación) en un turno de 6 a 8 horas?", auto:d=>tmeN(d.pausas)===null?null:(tmeN(d.pausas)+(tmeB(d.colacion)?1:0))<=1},
+      {id:"rc6", q:"¿La duración total de las tareas repetitivas supera las 4 horas en la jornada?", auto:d=>tmeN(d.horasRepetitivas)===null?null:tmeN(d.horasRepetitivas)>4},
+    ],
+  },
+  postura: {
+    a:[
+      {id:"p1", g:"Cabeza y tronco", q:"¿Las posturas de tronco y cuello son simétricas?", auto:d=>tmeB(d.simetrico)},
+      {id:"p2", g:"Cabeza y tronco", q:"Si hay flexión de tronco, ¿es menor a 20°? o, si hay extensión, ¿el tronco está totalmente apoyado?", auto:d=>{ const f = tmeN(d.troncoFlex), e = tmeB(d.troncoExt); if(f===null) return null; return f<20 && (e!==true || tmeB(d.troncoApoyado)===true); }},
+      {id:"p3", g:"Cabeza y tronco", q:"Si hay flexión de tronco entre 20° y 60°, ¿está totalmente apoyado?", auto:d=>{ const f = tmeN(d.troncoFlex); if(f===null) return null; if(f<20) return true; if(f>=60) return false; const a = tmeB(d.troncoApoyado); return a===null?null:a; }},
+      {id:"p4", g:"Cabeza y tronco", q:"¿Está ausente la extensión de cuello?", auto:d=>{ const e = tmeB(d.cuelloExt); return e===null?null:!e; }},
+      {id:"p5", g:"Cabeza y tronco", q:"Si hay flexión de cuello, ¿no supera los 25°?", auto:d=>tmeN(d.cuelloFlex)===null?null:tmeN(d.cuelloFlex)<=25},
+      {id:"p6", g:"Cabeza y tronco", q:"Con la cabeza inclinada hacia atrás (extensión), ¿está totalmente apoyada?", auto:d=>{ const e = tmeB(d.cuelloExt); if(e===null) return null; if(!e) return true; const a = tmeB(d.cuelloApoyado); return a===null?null:a; }},
+      {id:"p7", g:"Cabeza y tronco", q:"Con la cabeza inclinada hacia adelante (flexión), ¿es menor a 25°?", auto:d=>tmeN(d.cuelloFlex)===null?null:tmeN(d.cuelloFlex)<25},
+      {id:"p8", g:"Cabeza y tronco", q:"Si está sentado, ¿la curvatura de la espalda se mantiene en postura no forzada?", auto:d=>{ const s = tmeB(d.sentado); if(s===null) return null; if(!s) return "NA"; const l = tmeB(d.lumbarForzada); return l===null?null:!l; }},
+      {id:"p9", g:"Miembros superiores", q:"¿Están ausentes las posturas forzadas de miembros superiores?", auto:d=>{ const xs = [d.hombrosElevados, d.codoExtremo, d.munecaGiro, d.munecaDesv].map(tmeB); const el = tmeN(d.brazoElev); if(xs.some(x=>x===true) || (el!==null && el>=20 && tmeB(d.brazoApoyado)!==true)) return false; return xs.every(x=>x===false) && el!==null ? true : null; }},
+      {id:"p10", g:"Miembros superiores", q:"¿Hay ausencia de elevación de hombros?", auto:d=>{ const h = tmeB(d.hombrosElevados); return h===null?null:!h; }},
+      {id:"p11", g:"Miembros superiores", q:"Con el brazo sin apoyo completo, ¿su elevación es menor a 20°?", auto:d=>{ const el = tmeN(d.brazoElev); if(tmeB(d.brazoApoyado)===true) return "NA"; return el===null?null:el<20; }},
+      {id:"p12", g:"Miembros superiores", q:"Con el brazo totalmente apoyado, ¿su elevación no supera los 60°?", auto:d=>{ const a = tmeB(d.brazoApoyado), el = tmeN(d.brazoElev); if(a===false) return "NA"; if(a===null||el===null) return null; return el<=60; }},
+      {id:"p13", g:"Miembros superiores", q:"¿Están ausentes la flexión/extensión extrema de codo?", auto:d=>{ const x = tmeB(d.codoExtremo); return x===null?null:!x; }},
+      {id:"p14", g:"Miembros superiores", q:"¿Está ausente el giro extremo de muñeca (pronación/supinación)?", auto:d=>{ const x = tmeB(d.munecaGiro); return x===null?null:!x; }},
+      {id:"p15", g:"Miembros superiores", q:"¿Está ausente la desviación extrema de muñeca (cubital/radial)?", auto:d=>{ const x = tmeB(d.munecaDesv); return x===null?null:!x; }},
+      {id:"p16", g:"Miembros inferiores", q:"¿Está ausente la flexión extrema de rodilla?", auto:d=>{ const x = tmeB(d.rodillaFlexExtrema); return x===null?null:!x; }},
+      {id:"p17", g:"Miembros inferiores", q:"¿Está ausente la flexión de rodilla en la postura de pie?", auto:d=>{ const x = tmeB(d.rodillaFlexPie); return x===null?null:!x; }},
+      {id:"p18", g:"Miembros inferiores", q:"¿El tobillo está en posición neutra?", auto:d=>{ const x = tmeB(d.tobilloNoNeutro); return x===null?null:!x; }},
+      {id:"p19", g:"Miembros inferiores", q:"¿Están ausentes las posiciones en cuclillas y arrodillado?", auto:d=>{ const x = tmeB(d.cuclillas); return x===null?null:!x; }},
+      {id:"p20", g:"Miembros inferiores", q:"Cuando está sentado, ¿el ángulo de la rodilla está entre 90° y 135°?", auto:d=>{ const s = tmeB(d.sentado), a = tmeN(d.rodillaSentadoAng); if(s===false) return "NA"; if(s===null||a===null) return null; return a>=90 && a<=135; }},
+    ],
+    c:[
+      {id:"pc1", g:"Cabeza y tronco", q:"¿La postura de tronco o de cuello está en rangos extremos?", auto:d=>tmeB(d.rangosExtremos)},
+      {id:"pc2", g:"Cabeza y tronco", q:"¿Existe flexión de tronco de 60° o más?", auto:d=>tmeN(d.troncoFlex)===null?null:tmeN(d.troncoFlex)>=60},
+      {id:"pc3", g:"Cabeza y tronco", q:"¿Existe flexión de tronco (aun leve) durante más de 4 minutos continuos?", auto:d=>{ const f = tmeN(d.troncoFlex), m = tmeN(d.troncoMin); if(f===0) return false; return f===null||m===null?null:(f>0 && m>4); }},
+      {id:"pc4", g:"Cabeza y tronco", q:"¿Está la cabeza extendida (inclinada hacia atrás) sin apoyo?", auto:d=>{ const e = tmeB(d.cuelloExt); if(e===false) return false; if(e===null) return null; const a = tmeB(d.cuelloApoyado); return a===null?null:!a; }},
+      {id:"pc5", g:"Cabeza y tronco", q:"¿Está la cabeza en flexión de 25° o más?", auto:d=>tmeN(d.cuelloFlex)===null?null:tmeN(d.cuelloFlex)>=25},
+      {id:"pc6", g:"Cabeza y tronco", q:"¿Está la cabeza en flexión (aun leve) durante más de 8 minutos continuos?", auto:d=>{ const f = tmeN(d.cuelloFlex), m = tmeN(d.cuelloMin); if(f===0) return false; return f===null||m===null?null:(f>0 && m>8); }},
+      {id:"pc7", g:"Cabeza y tronco", q:"Si está sentado, ¿la región lumbar está forzada y no mantiene la curvatura natural?", auto:d=>{ const s = tmeB(d.sentado); if(s===false) return false; if(s===null) return null; return tmeB(d.lumbarForzada); }},
+      {id:"pc8", g:"Miembros superiores", q:"¿Hay posturas de brazos que los trabajadores relatan como muy incómodas?", auto:d=>tmeB(d.brazosIncomodos)},
+      {id:"pc9", g:"Miembros superiores", q:"¿Los hombros (brazos) se encuentran levantados sobre los 60°?", auto:d=>tmeN(d.brazoElev)===null?null:tmeN(d.brazoElev)>60},
+      {id:"pc10", g:"Miembros superiores", q:"¿Los hombros están levantados (aun leve) durante más de 3 minutos continuos?", auto:d=>{ const h = tmeB(d.hombrosElevados), el = tmeN(d.brazoElev), m = tmeN(d.hombroMin); const lev = h===true || (el!==null && el>=20); if(!lev) return (h===false && el!==null) ? false : null; return m===null?null:m>3; }},
+      {id:"pc11", g:"Miembros superiores", q:"¿Hay flexión/extensión extrema de codo y rotación extrema de antebrazo?", auto:d=>tmeB(d.codoExtremo)},
+      {id:"pc12", g:"Miembros superiores", q:"¿Hay giro extremo de muñeca?", auto:d=>tmeB(d.munecaGiro)},
+      {id:"pc13", g:"Miembros inferiores", q:"¿Hay flexión extrema de rodilla (cuclillas o sentado en los talones)?", auto:d=>tmeB(d.rodillaFlexExtrema)},
+      {id:"pc14", g:"Miembros inferiores", q:"De pie, ¿la rodilla está en flexión leve sostenida?", auto:d=>tmeB(d.rodillaFlexPie)},
+      {id:"pc15", g:"Miembros inferiores", q:"¿El tobillo está en posición extrema de flexión o extensión?", auto:d=>tmeB(d.tobilloExtremo)},
+      {id:"pc16", g:"Miembros inferiores", q:"¿Se adoptan posiciones en cuclillas o arrodillado?", auto:d=>tmeB(d.cuclillas)},
+      {id:"pc17", g:"Miembros inferiores", q:"Sentado, ¿el ángulo de la rodilla es menor de 90° o mayor de 135°?", auto:d=>{ const s = tmeB(d.sentado), a = tmeN(d.rodillaSentadoAng); if(s===false) return false; if(s===null||a===null) return null; return a<90 || a>135; }},
+    ],
+  },
+  mmcLev: {
+    a:[
+      {id:"l1", g:"amb", q:"¿La temperatura es entre 18 °C y 26 °C?", auto:d=>tmeN(d.temperatura)===null?null:(tmeN(d.temperatura)>=18 && tmeN(d.temperatura)<=26)},
+      {id:"l2", g:"amb", q:"¿El piso está en buenas condiciones (regular, seco y estable)?", auto:d=>tmeB(d.pisoOk)},
+      {id:"l3", g:"amb", q:"¿El espacio permite el movimiento normal, sin posturas incómodas?", auto:d=>tmeB(d.espacioOk)},
+      {id:"l4", g:"carga", q:"¿El tamaño de la carga permite la visibilidad y movimientos normales?", auto:d=>tmeB(d.visibilidadOk)},
+      {id:"l5", g:"carga", q:"¿El centro de gravedad de la carga es estable?", auto:d=>tmeB(d.centroEstable)},
+      {id:"l6", g:"carga", q:"¿La carga permite su agarre sin riesgo de cortes, compresión o quemaduras?", auto:d=>tmeB(d.agarreOk)},
+      {id:"l7", g:"tarea", q:"¿La tarea de levantamiento, descenso o transporte dura menos de 8 horas por jornada?", auto:d=>tmeN(d.horasDia)===null?null:tmeN(d.horasDia)<8},
+      {id:"l8", g:"tarea", q:"¿Se observa ausencia de asimetría (cuerpo rotado, torsión o inclinación de tronco)?", auto:d=>{ const a = tmeB(d.asimetria); return a===null?null:!a; }},
+      {id:"l9", g:"tarea", q:"¿La carga se mantiene cerca del cuerpo?", auto:d=>tmeB(d.cargaCerca)},
+      {id:"l10", g:"tarea", q:"¿El desplazamiento vertical de la carga se realiza entre las caderas y los hombros?", auto:()=>null},
+      {id:"l11", g:"tarea", q:"Frecuencia: menos de 5 por minuto con cargas de 3 a 5 kg, o menos de 1 por minuto con cargas de 5,1 a 10 kg", auto:d=>{ const p = tmeN(d.peso), f = tmeN(d.frecuencia); if(p===null||f===null) return null; if(p>10) return false; return p<=5 ? f<5 : f<1; }},
+      {id:"l12", g:"tarea", q:"¿Hay ausencia de cargas mayores a 10 kg?", auto:d=>tmeN(d.peso)===null?null:tmeN(d.peso)<=10},
+      {id:"l13", g:"tarea", q:"Transporte: ¿el peso acumulado transportado es menor a lo recomendado? (hasta 10 m por acción: 10.000 kg en 8 h, 1.500 kg en 1 h, 30 kg en 1 min; más de 10 m: 6.000 / 750 / 15 kg)", auto:d=>{ if(tmeB(d.transporta)===false) return "NA"; const dist = tmeN(d.distanciaTransporte); if(dist===null) return null; const lim = dist<=10 ? [10000,1500,30] : [6000,750,15]; const v = [tmeN(d.acum8h), tmeN(d.acum1h), tmeN(d.acum1min)]; if(v.every(x=>x===null)) return null; return v.every((x,i)=>x===null || x<lim[i]); }},
+      {id:"l14", g:"tarea", q:"Transporte: ¿hay ausencia de posturas inadecuadas durante el transporte?", auto:d=>{ if(tmeB(d.transporta)===false) return "NA"; const x = tmeB(d.posturasTransporte); return x===null?null:!x; }},
+    ],
+    c:[
+      {id:"lc1", g:"amb", q:"¿Hay temperatura extrema (bajo 16 °C o sobre 26 °C) sin ropa que proteja?", auto:d=>{ const t = tmeN(d.temperatura); if(t===null) return null; if(t>=16 && t<=26) return false; const r = tmeB(d.ropaProtectora); return r===null?null:!r; }},
+      {id:"lc2", g:"amb", q:"¿Hay suelo resbaladizo, irregular o inestable?", auto:d=>{ const x = tmeB(d.pisoOk); return x===null?null:!x; }},
+      {id:"lc3", g:"amb", q:"¿El espacio es insuficiente y genera posturas incómodas o restringe el movimiento?", auto:d=>{ const x = tmeB(d.espacioOk); return x===null?null:!x; }},
+      {id:"lc4", g:"carga", q:"¿El tamaño de la carga reduce la visibilidad o dificulta el movimiento?", auto:d=>{ const x = tmeB(d.visibilidadOk); return x===null?null:!x; }},
+      {id:"lc5", g:"carga", q:"¿El centro de gravedad de la carga es inestable (líquidos, elementos que se mueven)?", auto:d=>{ const x = tmeB(d.centroEstable); return x===null?null:!x; }},
+      {id:"lc6", g:"carga", q:"¿La carga presenta bordes, superficies o protuberancias afiladas?", auto:d=>tmeB(d.bordesAfilados)},
+      {id:"lc7", g:"carga", q:"¿Las superficies de contacto están demasiado frías o calientes?", auto:d=>tmeB(d.superficieTermica)},
+      {id:"lc8", g:"diseño", q:"¿Las manos al inicio o final del levantamiento/descenso están a más de 155 cm o a menos de 20 cm del suelo?", auto:d=>{ const a = tmeN(d.alturaMin), b = tmeN(d.alturaMax); if(a===null&&b===null) return null; return (b!==null && b>155) || (a!==null && a<20); }},
+      {id:"lc9", g:"diseño", q:"¿La distancia vertical entre origen y destino es mayor a 135 cm?", auto:d=>{ const a = tmeN(d.alturaMin), b = tmeN(d.alturaMax); return a===null||b===null?null:(b-a)>135; }},
+      {id:"lc10", g:"diseño", q:"¿La distancia horizontal entre el cuerpo y las manos supera los 55 cm?", auto:d=>tmeN(d.distHorizontal)===null?null:tmeN(d.distHorizontal)>55},
+      {id:"lc11", g:"diseño", q:"¿Hay rotación o inclinación extrema del tronco sin mover los pies?", auto:d=>tmeB(d.asimetriaExtrema)},
+      {id:"lc12", g:"diseño", q:"¿La frecuencia excede el máximo según duración? (hasta 60 min seguidos: más de 15/min; hasta 120 min: más de 12/min; más de 120 min: más de 8/min)", auto:d=>{ const f = tmeN(d.frecuencia), m = tmeN(d.continuoMin); if(f===null||m===null) return null; return m<=60 ? f>15 : (m<=120 ? f>12 : f>8); }},
+      {id:"lc13", g:"peso", q:"¿El peso de la carga excede el límite del grupo de trabajadores? (25 kg hombres 18-45; 20 kg mujeres 18-45 y hombres <18 o >45; 15 kg mujeres <18 o >45; 3 kg embarazadas)", auto:d=>{ const p = tmeN(d.peso), g = TME_GRUPOS_PESO[d.grupo]; return p===null||!g?null:p>g[1]; }},
+      {id:"lc14", g:"peso", q:"¿El peso acumulado transportado excede el límite? (20 m o más: 6.000 kg en 8 h; menos de 20 m: 10.000 kg en 8 h)", auto:d=>{ if(tmeB(d.transporta)===false) return false; const dist = tmeN(d.distanciaTransporte), v = tmeN(d.acum8h); if(dist===null||v===null) return null; return v > (dist>=20 ? 6000 : 10000); }},
+    ],
+  },
+  mmcEmp: {
+    a:[
+      {id:"e1", g:"amb", q:"¿La temperatura es entre 18 °C y 26 °C?", auto:d=>tmeN(d.temperatura)===null?null:(tmeN(d.temperatura)>=18 && tmeN(d.temperatura)<=26)},
+      {id:"e2", g:"amb", q:"¿El piso está en buenas condiciones (regular, compacto, seco, estable) y sin pendiente?", auto:d=>tmeB(d.pisoOk)},
+      {id:"e3", g:"amb", q:"¿Hay vías con espacio suficiente para el desplazamiento normal?", auto:d=>tmeB(d.viasOk)},
+      {id:"e4", g:"carro", q:"¿El carro o transpaleta cargada permite la visibilidad y movimientos normales?", auto:d=>tmeB(d.visibilidadOk)},
+      {id:"e5", g:"carro", q:"¿El centro de gravedad de la carga es estable?", auto:d=>tmeB(d.cargaEstable)},
+      {id:"e6", g:"carro", q:"¿El carro permite su agarre sin riesgo de cortes, compresión o quemaduras?", auto:d=>tmeB(d.agarreOk)},
+      {id:"e7", g:"carro", q:"¿Las ruedas están en buen estado?", auto:d=>tmeB(d.ruedasBuenas)},
+      {id:"e8", g:"carro", q:"¿Las ruedas son adecuadas al tipo de carro, peso de la carga y vías?", auto:d=>tmeB(d.ruedasAdecuadas)},
+      {id:"e9", g:"riesgo", q:"Dinamómetro: ¿la fuerza inicial no supera 10 kgf y la de sustentación no supera 5 kgf?", auto:d=>{ const a = tmeN(d.fuerzaInicial), b = tmeN(d.fuerzaSust); if(a===null&&b===null) return "NA"; return (a===null||a<=10) && (b===null||b<=5); }},
+      {id:"e10", g:"riesgo", q:"Escala de Borg: ¿los trabajadores perciben esfuerzo leve (2 o menos)?", auto:d=>{ const b = tmeN(d.borg); if(b===null) return (tmeN(d.fuerzaInicial)!==null||tmeN(d.fuerzaSust)!==null) ? "NA" : null; return b<=2; }},
+      {id:"e11", g:"riesgo", q:"¿Las tareas de empuje y arrastre duran hasta 8 horas diarias?", auto:d=>tmeN(d.horasDia)===null?null:tmeN(d.horasDia)<=8},
+      {id:"e12", g:"riesgo", q:"¿La fuerza se realiza entre las caderas y la zona media del tronco?", auto:d=>tmeB(d.alturaOk)},
+      {id:"e13", g:"riesgo", q:"¿La fuerza se aplica con el tronco recto (sin flexión ni torsión)?", auto:d=>tmeB(d.troncoRecto)},
+      {id:"e14", g:"riesgo", q:"¿Las manos están delante del cuerpo y entre los hombros al empujar o arrastrar?", auto:d=>tmeB(d.manosDelante)},
+    ],
+    c:[
+      {id:"ec1", g:"amb", q:"¿Hay temperatura extrema (bajo 16 °C o sobre 26 °C) sin ropa que proteja?", auto:d=>{ const t = tmeN(d.temperatura); if(t===null) return null; if(t>=16 && t<=26) return false; const r = tmeB(d.ropaProtectora); return r===null?null:!r; }},
+      {id:"ec2", g:"amb", q:"¿Hay suelo resbaladizo, irregular o inestable?", auto:d=>{ const x = tmeB(d.pisoOk); return x===null?null:!x; }},
+      {id:"ec3", g:"amb", q:"¿Hay vías o caminos que restringen los movimientos?", auto:d=>{ const x = tmeB(d.viasOk); return x===null?null:!x; }},
+      {id:"ec4", g:"carro", q:"¿El carro o transpaleta reduce la vista del operador o dificulta su movimiento?", auto:d=>{ const x = tmeB(d.visibilidadOk); return x===null?null:!x; }},
+      {id:"ec5", g:"carro", q:"¿La carga es inestable?", auto:d=>{ const x = tmeB(d.cargaEstable); return x===null?null:!x; }},
+      {id:"ec6", g:"carro", q:"¿El carro tiene condiciones peligrosas (bordes o protuberancias afiladas)?", auto:d=>{ const x = tmeB(d.agarreOk); return x===null?null:!x; }},
+      {id:"ec7", g:"carro", q:"¿Hay ruedas en mal estado, rotas, desgastadas o con poca mantención?", auto:d=>{ const x = tmeB(d.ruedasBuenas); return x===null?null:!x; }},
+      {id:"ec8", g:"carro", q:"¿Hay ruedas inadecuadas al tipo de carro, peso de la carga y vías?", auto:d=>{ const x = tmeB(d.ruedasAdecuadas); return x===null?null:!x; }},
+      {id:"ec9", g:"riesgo", q:"¿La tarea dura más de 8 horas?", auto:d=>tmeN(d.horasDia)===null?null:tmeN(d.horasDia)>8},
+      {id:"ec10", g:"riesgo", q:"Dinamómetro: ¿la fuerza inicial supera 36 kgf (hombres) o 24 kgf (mujeres), o la de sustentación supera 25 kgf (hombres) o 15 kgf (mujeres)?", auto:d=>{ const a = tmeN(d.fuerzaInicial), b = tmeN(d.fuerzaSust); if(a===null&&b===null) return "NA"; const m = d.sexo!=="h"; return (a!==null && a>(m?24:36)) || (b!==null && b>(m?15:25)); }},
+      {id:"ec11", g:"riesgo", q:"Escala de Borg: ¿perciben esfuerzo alto (8 o más)?", auto:d=>tmeN(d.borg)===null?null:tmeN(d.borg)>=8},
+      {id:"ec12", g:"riesgo", q:"¿La carga requiere levantarse parcialmente mientras se empuja o arrastra?", auto:d=>tmeB(d.levantaParcial)},
+      {id:"ec13", g:"riesgo", q:"¿La fuerza se realiza con movimientos bruscos o poco controlados?", auto:d=>tmeB(d.bruscos)},
+      {id:"ec14", g:"riesgo", q:"¿La fuerza se aplica con el tronco en flexión o torsión significativa?", auto:d=>{ const x = tmeB(d.troncoRecto); return x===null?null:!x; }},
+      {id:"ec15", g:"riesgo", q:"¿Las manos no están delante del cuerpo o quedan fuera del ancho de los hombros?", auto:d=>{ const x = tmeB(d.manosDelante); return x===null?null:!x; }},
+    ],
+  },
+  vibMano: { v:[
+    {id:"vm1", q:"¿Se usan herramientas de acción rotatoria (con torque)?"},
+    {id:"vm2", q:"¿Se usan herramientas percutoras o de impacto?"},
+    {id:"vm3", q:"¿Falta advertencia del fabricante o proveedor sobre la exposición a vibración?"},
+    {id:"vm4", q:"Si el fabricante indica la aceleración en los ejes X, Y, Z, ¿se sobrepasa el criterio de acción de 2,5 m/s²?"},
+    {id:"vm5", q:"¿Los trabajadores desconocen la exposición a vibración mano-brazo y sus consecuencias?"},
+    {id:"vm6", q:"¿Algún trabajador relata dolor, hormigueo, entumecimiento o alteraciones de circulación en las manos?"},
+    {id:"vm7", q:"¿Se operan herramientas vibrantes por periodos mayores a 5 minutos todos los días?"},
+    {id:"vm8", q:"¿Las herramientas están diseñadas para tareas distintas a la realizada?"},
+    {id:"vm9", q:"¿Las herramientas son de confección artesanal?"},
+  ]},
+  vibCuerpo: { v:[
+    {id:"vc1", q:"¿Se opera maquinaria vibrante por periodos prolongados todos los días o gran parte de la jornada?"},
+    {id:"vc2", q:"En la conducción de vehículos, ¿se está expuesto a choques o movimientos bruscos?"},
+    {id:"vc3", q:"¿Los vehículos o maquinarias vibrantes están sin mantención?"},
+    {id:"vc4", q:"¿Se conduce por vías poco o mal mantenidas?"},
+    {id:"vc5", q:"Junto con la vibración, ¿se adoptan posturas forzadas o estáticas?"},
+    {id:"vc6", q:"Junto con la vibración, ¿se realiza manejo manual de carga?"},
+    {id:"vc7", q:"¿Falta advertencia del fabricante o proveedor sobre la exposición a vibración?"},
+    {id:"vc8", q:"Si el fabricante indica la aceleración en los ejes X, Y, Z, ¿se sobrepasa el criterio de acción de 0,5 m/s²?"},
+    {id:"vc9", q:"¿Los trabajadores desconocen los riesgos de las vibraciones de cuerpo entero?"},
+    {id:"vc10", q:"¿Falta capacitación a quienes realizan tareas expuestas a vibraciones de cuerpo entero?"},
+    {id:"vc11", q:"¿Hay reportes de dolor de espalda baja, media o alta en trabajadores expuestos a vibración?"},
+  ]},
+};
+const TME_RES_LABEL = {aceptable:"Aceptable", critico:"Crítico", intermedio:"Riesgo intermedio", derivar:"Derivar a evaluación", pendiente:"Pendiente"};
+const TME_RES_PILL = {aceptable:"vigente", critico:"vencido", intermedio:"proximo", derivar:"proximo", pendiente:"pendiente"};
+const TME_RES_ORDEN = {critico:0, intermedio:1, derivar:1, pendiente:2, aceptable:3};
+const TME_OAL_METODOS = {repetitivo:["ART","Check List OCRA","Strain Index"], postura:["REBA","OWAS","ISO 11226"], mmcLev:["MAC","MAC + V-MAC","Ecuación NIOSH","LT-ISO"], mmcEmp:["RAPP","KIM","Tablas Liberty Mutual"], pacientes:["MAPO"], vibCuerpo:["Base de datos INSST","Medición según protocolo ISP"], vibMano:["Base de datos INSST","Medición según protocolo ISP"]};
+const TME_OAL_NIVEL = {bajo:"Bajo / aceptable", medio:"Medio", alto:"Alto / no aceptable"};
+
+/* Respuesta efectiva de una pregunta: la fijada a mano manda; si no, la automática. */
+function tmeResp(f, p){
+  const man = f && f.r ? f.r[p.id] : undefined;
+  if(man==="SI"||man==="NO"||man==="NA") return {v:man, auto:false};
+  const a = p.auto ? p.auto((f&&f.d)||{}) : null;
+  return {v: a===true?"SI":a===false?"NO":a==="NA"?"NA":null, auto:true};
+}
+/* Resultado de un factor de una tarea según las reglas del protocolo V3 y de la Guía MMC. */
+function tmeResultadoFactor(fk, f){
+  if(fk==="pacientes") return {res:"derivar", motivo:"Manejo de pacientes habitual: pasa directo a evaluación avanzada (MAPO) del organismo administrador."};
+  const P = TME_PREG[fk];
+  if(P.v){
+    const rs = P.v.map(p=>tmeResp(f,p).v);
+    if(rs.some(v=>v==="SI")) return {res:"derivar", motivo:"Hay indicadores de riesgo por vibración: corresponde estimar la aceleración equivalente (base de datos INSST o medición según protocolo ISP)."};
+    if(rs.every(v=>v==="NO"||v==="NA")) return {res:"aceptable", motivo:"Sin indicadores de riesgo por vibración."};
+    return {res:"pendiente", motivo:"Faltan respuestas."};
+  }
+  const ra = P.a.map(p=>({p, v:tmeResp(f,p).v}));
+  const rc = P.c.map(p=>({p, v:tmeResp(f,p).v}));
+  const criticas = rc.filter(x=>x.v==="SI");
+  if(criticas.length) return {res:"critico", motivo:"Condición crítica: "+criticas.map(x=>x.p.q).slice(0,3).join(" / ")+(criticas.length>3?" …":"")};
+  const fallan = ra.filter(x=>x.v==="NO"), esMmc = fk==="mmcLev"||fk==="mmcEmp";
+  if(ra.some(x=>x.v===null)) return {res:"pendiente", motivo:"Faltan respuestas o datos en la condición aceptable."};
+  if(!fallan.length) return {res:"aceptable", motivo:"Todas las preguntas de condición aceptable se cumplen."};
+  if(esMmc && fallan.every(x=>x.p.g==="amb")) return {res:"aceptable", motivo:"Solo falla el ambiente de trabajo: según la Guía MMC no corresponde evaluar el riesgo, pero hay que corregir esas condiciones."};
+  if(rc.some(x=>x.v===null)) return {res:"pendiente", motivo:"No es aceptable: faltan respuestas en la condición crítica."};
+  return {res:"intermedio", motivo:"No es aceptable ni crítico: corresponde la evaluación inicial del organismo administrador."};
+}
+function tmeFactoresPresentes(t){ return Object.keys(TME_FACTORES).filter(k=>(t.ini||{})[k]==="SI"); }
+function tmeResultadoPuesto(e){
+  const ts = (e.tareas||[]); if(!ts.length) return "pendiente";
+  return ts.map(tmeResultadoTarea).sort((a,b)=>TME_RES_ORDEN[a]-TME_RES_ORDEN[b])[0];
+}
+function tmeSumarDias(iso, n){ if(!iso) return ""; const d = parseFechaLocal(iso); d.setDate(d.getDate()+n); return vsIso(d); }
+/* Próxima acción y su fecha según el resultado del puesto (plazos del protocolo V3). */
+function tmeProximaAccion(e){
+  const r = tmeResultadoPuesto(e), f = e.fecha || "";
+  if(r==="aceptable") return {txt:"Nueva identificación inicial (cada 3 años)", fecha: f ? vsIso(addMonths(f, 36)) : ""};
+  if(r==="critico") return {txt:"Intervenir y volver a identificar (máx. 90 días)", fecha: tmeSumarDias(f, 90)};
+  if(r==="intermedio"||r==="derivar") return {txt:"Solicitar evaluación inicial al organismo administrador", fecha:""};
+  return {txt:"Completar la identificación", fecha:""};
+}
+
+const TME_AYUDA = {
+  repetitivo:"Observa al menos 3 ciclos completos de la tarea y cronometra. Los porcentajes son sobre la duración de la tarea repetitiva. Pregunta al trabajador su esfuerzo con la Escala de Borg CR-10 (0 nada, 2 leve, 3 moderado, 5 fuerte, 7 muy fuerte, 10 máximo).",
+  postura:"Con el Angle Meter: toma una foto de lado (perfil) en la postura más exigente y mide el ángulo de cada segmento respecto a su posición neutra. Tronco y cuello: contra la vertical. Brazo: entre el brazo y el tronco. Rodilla sentado: ángulo interno entre muslo y pierna (90° = muslo y pierna en ángulo recto). Anota los grados y adjunta la foto medida. Evalúa el lado con más exigencia.",
+  mmcLev:"Pesa la carga (o usa el peso rotulado). Mide con huincha la altura de las manos al tomar y al dejar la carga (desde el suelo) y la distancia horizontal desde el centro de los tobillos hasta los nudillos. Cuenta los levantamientos en un minuto representativo.",
+  mmcEmp:"Si tienes dinamómetro, mide la fuerza inicial (para partir) y la de sustentación (para mantener el movimiento). Si no, pregunta el esfuerzo con la Escala de Borg (0 a 10).",
+  pacientes:"El manejo de pacientes habitual pasa directo a la evaluación MAPO del organismo administrador.",
+  vibCuerpo:"Si alguna respuesta es SÍ, corresponde estimar la aceleración (base de datos del INSST o medición según protocolo ISP), con apoyo de tu mutualidad.",
+  vibMano:"Si alguna respuesta es SÍ, corresponde estimar la aceleración (base de datos del INSST o medición según protocolo ISP), con apoyo de tu mutualidad.",
+};
+const TME_MEDIDAS_SUG = {
+  repetitivo:[["C","Incorporar herramientas o ayudas que reduzcan la fuerza y el número de acciones de las manos (automatizar, herramientas con mejor agarre)"],["D","Programar pausas de recuperación y rotación con tareas que usen otros segmentos del cuerpo"]],
+  postura:[["C","Ajustar la altura del plano de trabajo y la ubicación de los elementos para trabajar con tronco y cuello erguidos y brazos bajo los hombros"],["C","Proveer apoyos (asiento, apoyabrazos, apoyo de pie) adecuados a la tarea"],["D","Programar pausas activas y alternancia de posturas (no mantener la misma más de los tiempos del protocolo)"]],
+  mmcLev:[["C","Incorporar ayuda mecánica (carro, transpaleta, elevador o mesa de altura regulable) para las cargas pesadas o frecuentes"],["B","Reducir el peso unitario de la carga (envases más pequeños) o manipularla entre dos personas"],["C","Ubicar el origen y el destino de la carga entre la altura de las caderas y los hombros"],["D","Capacitar en manejo manual de carga y técnica de levantamiento (Ley 20.949 y DS 63)"]],
+  mmcEmp:[["C","Mantener o reemplazar las ruedas y reparar las vías de desplazamiento (piso parejo, sin pendiente)"],["C","Reducir la carga por viaje o motorizar el traslado"],["D","Capacitar en empuje y arrastre: empujar con el tronco recto y las manos a la altura de la cintura"]],
+  pacientes:[["C","Incorporar ayudas para la movilización de pacientes (grúa, sábana deslizante, tabla de transferencia)"]],
+  vibCuerpo:[["C","Mantener el equipo y su asiento con suspensión; mejorar la mantención de las vías"],["D","Reducir el tiempo de exposición diario a la vibración y capacitar a los trabajadores"]],
+  vibMano:[["B","Reemplazar herramientas por modelos de baja vibración, diseñados para la tarea"],["D","Limitar el tiempo de uso diario y capacitar sobre el riesgo de vibración mano-brazo"]],
+};
+let tmeDraft = null;
+const tmeHoy = () => vsIso(new Date());
+function tmeNuevaTarea(){ return {id:uid(), nombre:"", descripcion:"", horasDia:"", fotos:[], ini:{}, f:{}}; }
+function tmeNuevo(){
+  return {id:uid(), fecha:tmeHoy(), areaId:"", puesto:"", evaluador:"", jornadaHoras:"", descripcion:"", trabajadoresIds:[], tareas:[tmeNuevaTarea()], medidas:[], firmas:{empleador:"", cphs:"", trabajadores:""}, fechaInformeTrabajadores:"", fechaCreacion:new Date().toISOString()};
+}
+function tmeF(t, fk){ t.f = t.f || {}; t.f[fk] = t.f[fk] || {d:{}, r:{}}; t.f[fk].d = t.f[fk].d || {}; t.f[fk].r = t.f[fk].r || {}; return t.f[fk]; }
+function tmeOalRes(oal){ return !oal || !oal.nivel ? null : (oal.nivel==="bajo" ? "aceptable" : oal.nivel==="alto" ? "critico" : "intermedio"); }
+/* Resultado final del factor: si el organismo administrador ya informó su evaluación, manda esa. */
+function tmeResFinal(fk, f){
+  const r = tmeResultadoFactor(fk, f||{});
+  const o = tmeOalRes((f||{}).oal);
+  return (o && (r.res==="intermedio"||r.res==="derivar"||r.res==="critico")) ? {res:o, motivo:`Evaluación del organismo administrador (${f.oal.metodo||"método"}): ${TME_OAL_NIVEL[f.oal.nivel]}.`, oal:true} : r;
+}
+function tmeResultadoTarea(t){
+  if(Object.keys(TME_FACTORES).some(k=>!(t.ini||{})[k])) return "pendiente";
+  const fs = tmeFactoresPresentes(t);
+  if(!fs.length) return "aceptable";
+  return fs.map(k=>tmeResFinal(k, (t.f||{})[k]).res).sort((a,b)=>TME_RES_ORDEN[a]-TME_RES_ORDEN[b])[0];
+}
+function tmePill(res){ return `<span class="pill ${TME_RES_PILL[res]||"pendiente"}">${TME_RES_LABEL[res]||"—"}</span>`; }
+
+/* ---------- Listado ---------- */
+function tmeBadge(){
+  const vig = tmeVigentes(), crit = vig.filter(e=>tmeResultadoPuesto(e)==="critico").length;
+  const venc = vig.filter(e=>{ const p = tmeProximaAccion(e); return p.fecha && p.fecha < tmeHoy(); }).length;
+  return crit ? {texto:`${crit} crítico${crit===1?"":"s"}`, nivel:"r"} : (venc ? {texto:`${venc} por revisar`, nivel:"y"} : null);
+}
+/* La identificación vigente de cada puesto es la más reciente (una reevaluación reemplaza a la anterior). */
+function tmeVigentes(){
+  const porPuesto = new Map();
+  (CACHE.tmeEvaluaciones||[]).forEach(e=>{
+    const k = (e.areaId||"")+"|"+matrizNorm(e.puesto||"");
+    const a = porPuesto.get(k);
+    if(!a || String(e.fecha||"") > String(a.fecha||"") || (e.fecha===a.fecha && String(e.fechaCreacion||"") > String(a.fechaCreacion||""))) porPuesto.set(k, e);
+  });
+  return Array.from(porPuesto.values());
+}
+function renderTme(){
+  if(!vsEl("tmeTable")) return;
+  const vig = new Set(tmeVigentes().map(e=>e.id)), verAnt = vsEl("tmeVerAnteriores").checked;
+  const filas = (CACHE.tmeEvaluaciones||[]).filter(e=>verAnt || vig.has(e.id))
+    .sort((a,b)=>TME_RES_ORDEN[tmeResultadoPuesto(a)]-TME_RES_ORDEN[tmeResultadoPuesto(b)] || String(a.puesto||"").localeCompare(String(b.puesto||"")) || String(b.fecha||"").localeCompare(String(a.fecha||"")));
+  vsEl("tmeTable").innerHTML = filas.map(e=>{
+    const res = tmeResultadoPuesto(e), prox = tmeProximaAccion(e), esVig = vig.has(e.id);
+    const facts = Array.from(new Set((e.tareas||[]).flatMap(tmeFactoresPresentes))).map(k=>TME_FACTORES[k].corto);
+    const atras = prox.fecha && prox.fecha < tmeHoy();
+    return `<tr${esVig?"":' style="opacity:.65;"'}>
+      <td><strong>${incEsc(e.puesto||"(sin nombre)")}</strong><div class="kv">${e.areaId?incEsc(areaName(e.areaId)):"Sin área"} · ${(e.tareas||[]).length} tarea(s) · ${(e.trabajadoresIds||[]).length} trabajador(es)</div>${esVig?"":'<span class="pill pendiente">Anterior</span>'}</td>
+      <td>${fmtDate(e.fecha)}${e.evaluador?`<div class="kv">${incEsc(e.evaluador)}</div>`:""}</td>
+      <td>${facts.length ? incEsc(facts.join(", ")) : '<span class="kv">Sin factores de riesgo</span>'}</td>
+      <td>${tmePill(res)}</td>
+      <td>${esVig ? `${incEsc(prox.txt)}${prox.fecha?`<div class="kv">${atras?'<span class="pill vencido">Atrasado</span> ':""}${fmtDate(prox.fecha)}</div>`:""}` : "—"}</td>
+      <td style="white-space:nowrap;"><button class="btn secondary small" data-tme-abrir="${e.id}">Abrir</button> <button class="btn secondary small" data-tme-pdf="${e.id}">Informe PDF</button>${esVig?` <button class="btn secondary small" data-tme-reeval="${e.id}">Reevaluar</button>`:""} <button class="subtle-btn" data-tme-del="${e.id}">Eliminar</button></td>
+    </tr>`;
+  }).join("") || `<tr><td class="empty" colspan="6">${(CACHE.tmeEvaluaciones||[]).length ? "No hay identificaciones vigentes" : "Aún no hay identificaciones. Parta con «Nueva identificación de puesto»."}</td></tr>`;
+  if(tmeDraft && !vsEl("tmeEditor").innerHTML) tmeRenderEditor();
+}
+
+/* ---------- Editor ---------- */
+function tmeOpts(op, val, vacio){ return (vacio!==undefined?`<option value="">${vacio}</option>`:"") + Object.entries(op).map(([k,v])=>`<option value="${k}"${String(val)===k?" selected":""}>${incEsc(v)}</option>`).join(""); }
+function tmeRenderEditor(){
+  const e = tmeDraft, box = vsEl("tmeEditor");
+  if(!e){ box.innerHTML = ""; box.style.display = "none"; return; }
+  box.style.display = "";
+  const areas = Object.fromEntries((CACHE.areas||[]).map(a=>[a.id, a.nombre]));
+  const trabs = (CACHE.trabajadores||[]).filter(t=>t.estado!=="inactivo" || (e.trabajadoresIds||[]).includes(t.id)).slice().sort((a,b)=>(a.nombre||"").localeCompare(b.nombre||""));
+  const sel = new Set(e.trabajadoresIds||[]);
+  const enArea = trabs.filter(t=>!e.areaId || t.areaId===e.areaId || sel.has(t.id));
+  box.innerHTML = `
+    <h3 style="margin:6px 0;">1. Puesto de trabajo <span class="kv" style="font-weight:400;">(Anexo I: caracterización)</span></h3>
+    <div class="form-grid">
+      <div><label>Puesto de trabajo</label><input data-tme="p.puesto" value="${incEsc(e.puesto)}" placeholder="Ej: Bodeguero"></div>
+      <div><label>Área</label><select data-tme="p.areaId">${tmeOpts(areas, e.areaId, "Sin área")}</select></div>
+      <div><label>Fecha de la identificación</label><input type="date" data-tme="p.fecha" value="${incEsc(e.fecha)}"></div>
+      <div><label>Evaluador</label><input data-tme="p.evaluador" value="${incEsc(e.evaluador)}" placeholder="Nombre y cargo"></div>
+      <div><label>Jornada diaria (horas)</label><input type="number" min="0" max="24" step="0.5" data-tme="p.jornadaHoras" value="${incEsc(e.jornadaHoras)}"></div>
+    </div>
+    <label>Descripción del puesto, horario, pausas y rotación</label>
+    <textarea data-tme="p.descripcion" placeholder="Ej: Turno 08:00-18:00, colación 13:00-14:00, 2 pausas de 10 min, sin rotación">${incEsc(e.descripcion)}</textarea>
+    <details style="margin-top:10px;"${sel.size?"":" open"}><summary style="cursor:pointer;font-weight:600;">Trabajadores del puesto (${sel.size})</summary>
+      <div class="kv" style="margin:4px 0;">${e.areaId?"Se muestran los trabajadores del área elegida.":"Elija el área para acotar la lista."}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px;max-height:220px;overflow:auto;">${enArea.map(t=>`<label style="display:flex;gap:6px;align-items:center;font-weight:400;"><input type="checkbox" data-tme-trab="${t.id}" style="width:auto;min-height:auto;"${sel.has(t.id)?" checked":""}> ${incEsc(t.nombre)}${t.cargo?` <span class="kv">· ${incEsc(t.cargo)}</span>`:""}</label>`).join("") || '<span class="empty">Sin trabajadores</span>'}</div>
+    </details>
+    <h3 style="margin:22px 0 6px;">2. Tareas del puesto</h3>
+    <div class="desc">Para cada tarea: fotos, identificación inicial y, si hay factores de riesgo, la identificación avanzada con los datos que mida. La app responde sola las tablas oficiales; usted puede corregir cualquier respuesta.</div>
+    <div id="tmeTareas">${e.tareas.map((t,ti)=>`<div id="tmeT-${ti}">${tmeHtmlTarea(ti)}</div>`).join("")}</div>
+    <button class="btn secondary small" data-tme-act="addTarea" type="button" style="margin-top:8px;">+ Agregar tarea</button>
+    <h3 style="margin:22px 0 6px;">3. Resultado, medidas y firmas</h3>
+    <div id="tmeResumen">${tmeHtmlResumen()}</div>
+    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn" data-tme-act="guardar" type="button">Guardar</button>
+      <button class="btn secondary" data-tme-act="pdf" type="button">Informe PDF</button>
+      <button class="btn secondary" data-tme-act="cerrar" type="button">Cerrar sin guardar</button>
+    </div>`;
+  tmeExpBtn();
+}
+function tmeHtmlTarea(ti){
+  const t = tmeDraft.tareas[ti], res = tmeResultadoTarea(t);
+  const ini = Object.keys(TME_FACTORES).map(k=>`<tr><td><strong>${incEsc(TME_FACTORES[k].t)}</strong><div class="kv">${incEsc(TME_INICIAL[k])}</div></td>
+    <td style="white-space:nowrap;"><select data-tme="i.${ti}.${k}" style="min-width:90px;">${tmeOpts({SI:"Sí", NO:"No"}, (t.ini||{})[k], "—")}</select></td></tr>`).join("");
+  return `<details open style="border:1px solid var(--border,#ddd);border-radius:10px;padding:10px 12px;margin:10px 0;">
+    <summary style="cursor:pointer;font-weight:600;">Tarea ${ti+1}: ${incEsc(t.nombre||"(sin nombre)")} ${tmePill(res)}</summary>
+    <div class="form-grid" style="margin-top:8px;">
+      <div><label>Nombre de la tarea</label><input data-tme="t.${ti}.nombre" value="${incEsc(t.nombre)}" placeholder="Ej: Descarga de sacos de cemento"></div>
+      <div><label>Duración en la jornada (horas)</label><input type="number" min="0" max="24" step="0.25" data-tme="t.${ti}.horasDia" value="${incEsc(t.horasDia)}"></div>
+    </div>
+    <label>Descripción de la tarea (qué hace, con qué, cuántas veces)</label>
+    <textarea data-tme="t.${ti}.descripcion">${incEsc(t.descripcion)}</textarea>
+    <div style="margin-top:10px;"><strong>Fotos de la tarea</strong> <span class="kv">(el protocolo exige al menos fotos; agregue también las medidas con el Angle Meter)</span></div>
+    <div id="tmeF-${ti}">${tmeHtmlFotos(ti)}</div>
+    <h4 style="margin:14px 0 4px;">Identificación inicial (Tabla I)</h4>
+    <div style="overflow-x:auto;"><table><tbody>${ini}</tbody></table></div>
+    <div class="kv">Si todas son «No», la tarea no tiene factores de riesgo de TME: se repite la identificación en 3 años o cuando cambie la tarea.</div>
+    ${tmeFactoresPresentes(t).map(fk=>tmeHtmlFactor(ti, fk)).join("")}
+    ${tmeDraft.tareas.length>1?`<div style="margin-top:8px;"><button class="subtle-btn" data-tme-act="delTarea" data-ti="${ti}" type="button">Quitar esta tarea</button></div>`:""}
+  </details>`;
+}
+function tmeHtmlFotos(ti){
+  const t = tmeDraft.tareas[ti];
+  return `<div style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0;">${(t.fotos||[]).map((f,fi)=>`<div style="width:170px;">
+      <img src="${f.url}" alt="" style="width:170px;height:120px;object-fit:cover;border-radius:8px;border:1px solid #ddd;">
+      <input data-tme="fn.${ti}.${fi}" value="${incEsc(f.nota||"")}" placeholder="Nota (ej: tronco 35°)" style="margin-top:4px;">
+      <button class="subtle-btn" data-tme-act="delFoto" data-ti="${ti}" data-fi="${fi}" type="button">Quitar</button></div>`).join("")}</div>
+    <input type="file" accept="image/*" multiple data-tme-fotos="${ti}">`;
+}
+function tmeHtmlFactor(ti, fk){
+  const t = tmeDraft.tareas[ti], f = tmeF(t, fk);
+  const datos = (TME_DATOS[fk]||[]).map(c=>{
+    const v = f.d[c.k];
+    const inp = c.t==="num" ? `<input type="number" step="any" data-tme="d.${ti}.${fk}.${c.k}" value="${v===undefined||v===null?"":incEsc(v)}">`
+      : c.t==="bool" ? `<select data-tme="d.${ti}.${fk}.${c.k}">${tmeOpts({si:"Sí", no:"No"}, v, "—")}</select>`
+      : `<select data-tme="d.${ti}.${fk}.${c.k}">${tmeOpts(c.op, v, "Seleccione...")}</select>`;
+    return `<div><label>${c.ang?"📐 ":""}${incEsc(c.l)}${c.u?` <span class="kv">(${incEsc(c.u)})</span>`:""}</label>${inp}</div>`;
+  }).join("");
+  return `<div style="border-left:4px solid #2a78d6;padding:4px 0 4px 12px;margin:16px 0;">
+    <h4 style="margin:0 0 4px;">Identificación avanzada — ${incEsc(TME_FACTORES[fk].t)}</h4>
+    <div class="kv" style="margin-bottom:6px;">${incEsc(TME_AYUDA[fk]||"")}</div>
+    ${datos?`<div class="form-grid">${datos}</div>`:""}
+    <div id="tmeP-${ti}-${fk}">${tmeHtmlPreg(ti, fk)}</div>
+  </div>`;
+}
+function tmeHtmlPregFilas(ti, fk, f, lista){
+  let g = null;
+  return lista.map(p=>{
+    const r = tmeResp(f, p), man = (f.r||{})[p.id] || "";
+    const grupo = p.g && p.g!==g ? (g = p.g, `<tr><td colspan="3" class="kv" style="font-weight:600;">${incEsc({amb:"Ambiente de trabajo", carga:"Características de la carga", carro:"Características del carro o transpaleta", tarea:"Tarea y peso de la carga", diseño:"Diseño y frecuencia", peso:"Peso de la carga", riesgo:"Factores de riesgo"}[p.g] || p.g)}</td></tr>`) : "";
+    const val = r.v===null ? '<span class="pill pendiente">Falta dato</span>' : `<strong>${r.v==="SI"?"Sí":r.v==="NO"?"No":"No aplica"}</strong>${r.auto?' <span class="kv">(automática)</span>':' <span class="kv">(manual)</span>'}`;
+    return `${grupo}<tr><td>${incEsc(p.q)}</td><td style="white-space:nowrap;">${val}</td>
+      <td><select data-tme="r.${ti}.${fk}.${p.id}" style="min-width:120px;">${tmeOpts({SI:"Sí", NO:"No", NA:"No aplica"}, man, "Automática")}</select></td></tr>`;
+  }).join("");
+}
+function tmeHtmlPreg(ti, fk){
+  const t = tmeDraft.tareas[ti], f = tmeF(t, fk), P = TME_PREG[fk], rf = tmeResFinal(fk, f), rb = tmeResultadoFactor(fk, f);
+  let html = "";
+  const tabla = (tit, lista) => `<div style="overflow-x:auto;margin-top:8px;"><table><thead><tr><th>${tit}</th><th>Respuesta</th><th>Corregir</th></tr></thead><tbody>${tmeHtmlPregFilas(ti, fk, f, lista)}</tbody></table></div>`;
+  if(P.v) html += tabla("Indicadores de riesgo (Tabla IV/V)", P.v);
+  else if(P.a){
+    const tA = fk==="repetitivo"?"Tabla II":fk==="postura"?"Tabla III":fk==="mmcLev"?"Guía MMC, Tabla 3":"Guía MMC, Tabla 5";
+    const tC = fk==="repetitivo"?"Tabla VI":fk==="postura"?"Tabla VII":fk==="mmcLev"?"Guía MMC, Tabla 4":"Guía MMC, Tabla 6";
+    html += tabla(`Condición aceptable (${tA}) — se espera «Sí» en todas`, P.a);
+    const aceptableTodo = P.a.every(p=>tmeResp(f,p).v==="SI"||tmeResp(f,p).v==="NA");
+    if(!aceptableTodo || P.c.some(p=>(f.r||{})[p.id])) html += tabla(`Condición crítica (${tC}) — basta un «Sí» para que sea crítica`, P.c);
+  }
+  html += `<div style="margin:10px 0;">Resultado: ${tmePill(rf.res)} <span class="kv">${incEsc(rf.motivo)}</span></div>`;
+  if(rb.res==="critico") html += `<div class="kv">Crítico: intervenir en un plazo máximo de 90 días y volver a aplicar estas tablas. Si sigue crítico, se pide la evaluación al organismo administrador.</div>`;
+  if(rb.res==="intermedio"||rb.res==="derivar"||rb.res==="critico"){
+    const o = f.oal || {};
+    html += `<details${o.nivel?" open":""} style="margin-top:6px;"><summary style="cursor:pointer;">Resultado de la evaluación del organismo administrador (${incEsc((TME_OAL_METODOS[fk]||[]).join(", "))})</summary>
+      <div class="form-grid" style="margin-top:6px;">
+        <div><label>Método</label><select data-tme="o.${ti}.${fk}.metodo">${tmeOpts(Object.fromEntries((TME_OAL_METODOS[fk]||[]).map(m=>[m,m])), o.metodo, "Seleccione...")}</select></div>
+        <div><label>Nivel de riesgo informado</label><select data-tme="o.${ti}.${fk}.nivel">${tmeOpts(TME_OAL_NIVEL, o.nivel, "Aún sin informe")}</select></div>
+        <div><label>Fecha del informe</label><input type="date" data-tme="o.${ti}.${fk}.fecha" value="${incEsc(o.fecha||"")}"></div>
+        <div><label>Informe (opcional)</label><input type="file" accept="image/*,.pdf" data-tme-oalfile="${ti}.${fk}">${o.archivoNombre?`<div class="kv">${incEsc(o.archivoNombre)}</div>`:""}</div>
+      </div></details>`;
+  }
+  return html;
+}
+function tmeNoAcept(){ const r = tmeResultadoPuesto(tmeDraft); return r==="critico"||r==="intermedio"||r==="derivar"; }
+function tmeHtmlResRes(){
+  const e = tmeDraft, res = tmeResultadoPuesto(e), prox = tmeProximaAccion(e);
+  const filas = e.tareas.flatMap((t,ti)=>{
+    const fs = tmeFactoresPresentes(t);
+    if(!fs.length) return [`<tr><td>${incEsc(t.nombre||"Tarea "+(ti+1))}</td><td class="kv">${Object.keys(TME_FACTORES).every(k=>(t.ini||{})[k])?"Sin factores de riesgo":"Identificación inicial incompleta"}</td><td>${tmePill(tmeResultadoTarea(t))}</td></tr>`];
+    return fs.map(fk=>`<tr><td>${incEsc(t.nombre||"Tarea "+(ti+1))}</td><td>${incEsc(TME_FACTORES[fk].t)}</td><td>${tmePill(tmeResFinal(fk, (t.f||{})[fk]).res)}</td></tr>`);
+  }).join("");
+  return `<div style="overflow-x:auto;"><table><thead><tr><th>Tarea</th><th>Factor de riesgo</th><th>Resultado</th></tr></thead><tbody>${filas}</tbody></table></div>
+    <div style="margin:10px 0;"><strong>Resultado del puesto:</strong> ${tmePill(res)} <span class="kv">${incEsc(prox.txt)}${prox.fecha?" — "+fmtDate(prox.fecha):""}</span></div>
+    ${tmeNoAcept()?`<div class="kv">Condición no aceptable: dentro de 5 días hábiles se arma el listado de trabajadores expuestos (que entran a vigilancia de salud) y se informa a los trabajadores y al Comité. El listado se actualiza cada 4 meses.</div>`:""}`;
+}
+function tmeHtmlMedidas(){
+  const e = tmeDraft, jer = Object.fromEntries(JERARQUIA_DS44.map(j=>[j.code, j.code+") "+j.label]));
+  const med = (e.medidas||[]).map((m,mi)=>`<tr>
+      <td><textarea data-tme="m.${mi}.texto" rows="2">${incEsc(m.texto)}</textarea><div class="kv">${incEsc(m.origen||"")}</div></td>
+      <td><select data-tme="m.${mi}.jerarquia">${tmeOpts(jer, m.jerarquia, "Sin clasificar")}</select></td>
+      <td><input data-tme="m.${mi}.responsable" value="${incEsc(m.responsable||"")}" placeholder="Nombre o cargo"></td>
+      <td><input type="date" data-tme="m.${mi}.plazo" value="${incEsc(m.plazo||"")}"></td>
+      <td><button class="subtle-btn" data-tme-act="delMedida" data-mi="${mi}" type="button">Quitar</button></td></tr>`).join("");
+  return `<div style="overflow-x:auto;"><table><thead><tr><th>Medida</th><th>Jerarquía</th><th>Responsable</th><th>Plazo</th><th></th></tr></thead><tbody>${med || '<tr><td colspan="5" class="empty">Sin medidas</td></tr>'}</tbody></table></div>`;
+}
+function tmeExpBtn(){
+  const btn = vsEl("tmeExpBtn"); if(!btn) return;
+  const n = (tmeDraft.trabajadoresIds||[]).length;
+  btn.style.display = tmeNoAcept() && n ? "" : "none";
+  btn.textContent = `Agregar los ${n} trabajador(es) del puesto a la nómina TMERT`;
+}
+/* Solo se redibujan las partes calculadas: así un clic en un botón nunca se pierde al confirmar un dato. */
+function tmeHtmlResumen(){
+  const e = tmeDraft;
+  return `<div id="tmeResRes">${tmeHtmlResRes()}</div>
+    <h4 style="margin:14px 0 4px;">Medidas de control</h4>
+    <div id="tmeMedidas">${tmeHtmlMedidas()}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+      <button class="btn secondary small" data-tme-act="sugerir" type="button">Sugerir medidas según los resultados</button>
+      <button class="btn secondary small" data-tme-act="addMedida" type="button">+ Medida propia</button>
+    </div>
+    <div class="kv" style="margin-top:4px;">Al guardar, el resultado y las medidas quedan en «Evaluación y medidas» (protocolo TMERT), donde se hace el seguimiento con evidencia.</div>
+    <h4 style="margin:14px 0 4px;">Participación y firmas</h4>
+    <div class="form-grid">
+      <div><label>Representante de la empresa</label><input data-tme="fi.empleador" value="${incEsc((e.firmas||{}).empleador||"")}"></div>
+      <div><label>Representante de los trabajadores (Comité Paritario)</label><input data-tme="fi.cphs" value="${incEsc((e.firmas||{}).cphs||"")}"></div>
+      <div><label>Trabajadores del área que participaron</label><input data-tme="fi.trabajadores" value="${incEsc((e.firmas||{}).trabajadores||"")}"></div>
+      <div><label>Fecha en que se informó a los trabajadores</label><input type="date" data-tme="p.fechaInformeTrabajadores" value="${incEsc(e.fechaInformeTrabajadores||"")}"></div>
+    </div>
+    <button class="btn secondary small" id="tmeExpBtn" data-tme-act="expuestos" type="button" style="margin-top:10px;display:none;"></button>`;
+}
+function tmeRefrescar(ti, fk){
+  if(ti!==undefined && fk && vsEl(`tmeP-${ti}-${fk}`)) vsEl(`tmeP-${ti}-${fk}`).innerHTML = tmeHtmlPreg(ti, fk);
+  if(ti!==undefined){ const s = document.querySelector(`#tmeT-${ti} > details > summary`); if(s) s.innerHTML = `Tarea ${ti+1}: ${incEsc(tmeDraft.tareas[ti].nombre||"(sin nombre)")} ${tmePill(tmeResultadoTarea(tmeDraft.tareas[ti]))}`; }
+  if(vsEl("tmeResRes")) vsEl("tmeResRes").innerHTML = tmeHtmlResRes();
+  tmeExpBtn();
+}
+function tmeAbrir(rec){
+  tmeDraft = JSON.parse(JSON.stringify(rec));
+  tmeRenderEditor();
+  vsEl("tmeEditor").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function tmeSugerir(){
+  const e = tmeDraft, plazo = tmeSumarDias(e.fecha||tmeHoy(), 90);
+  const ya = new Set((e.medidas||[]).map(m=>matrizNorm(m.texto)));
+  let n = 0;
+  e.tareas.forEach(t=>tmeFactoresPresentes(t).forEach(fk=>{
+    const r = tmeResFinal(fk, (t.f||{})[fk]).res;
+    if(r==="aceptable" || r==="pendiente") return;
+    (TME_MEDIDAS_SUG[fk]||[]).forEach(([j, txt])=>{
+      if(ya.has(matrizNorm(txt))) return;
+      ya.add(matrizNorm(txt)); n++;
+      e.medidas.push({id:uid(), texto:txt, jerarquia:j, responsable:"", plazo, origen:TME_FACTORES[fk].t});
+    });
+  }));
+  return n;
+}
+/* Deja el resultado y las medidas en "Evaluación y medidas" (protocolo TMERT). */
+async function tmeSincronizar(rec){
+  const res = tmeResultadoPuesto(rec);
+  if(res==="pendiente") return "";
+  const proto = (CACHE.protocolos||[]).find(p=>p.id==="tmert");
+  if(!proto) return "No se encontró el protocolo TMERT en Vigilancia de salud: el resultado no se copió a «Evaluación y medidas».";
+  const nivel = res==="aceptable" ? "verde" : res==="critico" ? "rojo" : "amarillo";
+  const prox = tmeProximaAccion(rec);
+  const prev = (CACHE.vsEvaluaciones||[]).find(x=>x.id===rec.vsEvalId);
+  const ev = Object.assign({}, prev||{estadoCaso:"abierto", cierreFecha:"", cierreCdaId:"", archivoNombre:null, archivoData:null}, {
+    id: rec.vsEvalId || uid(), protocoloId:"tmert", puesto:rec.puesto, areaId:rec.areaId||"", fechaInforme:rec.fecha, organismo:"Empresa", nivel,
+    valor:`Identificación TME V3: ${TME_RES_LABEL[res]}`, proximaFecha: prox.fecha && prox.fecha > rec.fecha ? prox.fecha : "",
+    obs: "Generado por el Asistente del Protocolo TME.", tmeId: rec.id,
+  });
+  await put("vsEvaluaciones", ev);
+  rec.vsEvalId = ev.id;
+  let omitidas = 0;
+  for(const m of (rec.medidas||[])){
+    if(!m.texto || !m.plazo || !m.responsable){ omitidas++; continue; }
+    const pm = (CACHE.medidasControlVS||[]).find(x=>x.id===m.vsMedidaId);
+    const md = Object.assign({}, pm||{estado:"pendiente", fechaAplicacion:"", obs:"", evidenciaNombre:null, evidenciaData:null}, {
+      id: m.vsMedidaId || uid(), protocoloId:"tmert", evaluacionId:ev.id, puesto:rec.puesto, descripcion:m.texto, jerarquia:m.jerarquia||"", responsable:m.responsable, plazo:m.plazo,
+    });
+    await put("medidasControlVS", md);
+    m.vsMedidaId = md.id;
+  }
+  return omitidas ? `${omitidas} medida(s) sin responsable o plazo no se copiaron a «Medidas correctoras»: complételas y guarde de nuevo.` : "";
+}
+async function tmeGuardar(){
+  const e = tmeDraft;
+  if(!e.puesto.trim()){ alert("Escriba el nombre del puesto de trabajo."); return; }
+  if(!e.fecha){ alert("Indique la fecha de la identificación."); return; }
+  if(e.tareas.some(t=>!String(t.nombre||"").trim())){ alert("Ponga nombre a todas las tareas."); return; }
+  const aviso = await tmeSincronizar(e);
+  await put("tmeEvaluaciones", e);
+  await loadCache();
+  tmeDraft = null;
+  vsEl("tmeEditor").innerHTML = "";
+  vsRefrescarTodo();
+  alert("Identificación guardada." + (aviso ? "\n\n" + aviso : ""));
+}
+
+on(vsEl("tmeNuevoBtn"), "click", ()=>{
+  if(tmeDraft && !confirm("Hay una identificación abierta sin guardar. ¿Descartarla y empezar otra?")) return;
+  tmeAbrir(tmeNuevo());
+});
+on(vsEl("tmeVerAnteriores"), "change", renderTme);
+on(vsEl("tmeTable"), "click", async (ev)=>{
+  const b = ev.target.closest("button"); if(!b) return;
+  const rec = (CACHE.tmeEvaluaciones||[]).find(x=>x.id===(b.dataset.tmeAbrir||b.dataset.tmePdf||b.dataset.tmeReeval||b.dataset.tmeDel));
+  if(!rec) return;
+  if(b.dataset.tmeAbrir){ if(tmeDraft && tmeDraft.id!==rec.id && !confirm("Hay una identificación abierta sin guardar. ¿Descartarla?")) return; tmeAbrir(rec); }
+  else if(b.dataset.tmePdf) tmePdf(rec);
+  else if(b.dataset.tmeReeval){
+    if(tmeDraft && !confirm("Hay una identificación abierta sin guardar. ¿Descartarla?")) return;
+    const n = JSON.parse(JSON.stringify(rec));
+    Object.assign(n, {id:uid(), fecha:tmeHoy(), anteriorId:rec.id, vsEvalId:null, fechaInformeTrabajadores:"", fechaCreacion:new Date().toISOString()});
+    n.medidas = []; n.tareas.forEach(t=>Object.values(t.f||{}).forEach(f=>{ delete f.oal; }));
+    tmeAbrir(n);
+    alert("Se copió la identificación anterior con fecha de hoy. Actualice los datos, las fotos y las respuestas según la situación actual, y guarde.");
+  }
+  else if(b.dataset.tmeDel){
+    if(!confirm(`¿Eliminar la identificación del puesto «${rec.puesto}» del ${fmtDate(rec.fecha)}? Lo copiado a «Evaluación y medidas» se mantiene. Esta acción no se puede deshacer.`)) return;
+    await deleteRecord("tmeEvaluaciones", rec.id);
+    if(tmeDraft && tmeDraft.id===rec.id){ tmeDraft = null; vsEl("tmeEditor").innerHTML = ""; }
+    await loadCache(); vsRefrescarTodo();
+  }
+});
+on(vsEl("tmeEditor"), "change", async (ev)=>{
+  const el = ev.target, e = tmeDraft; if(!e) return;
+  if(el.dataset.tmeTrab){
+    const s = new Set(e.trabajadoresIds||[]); el.checked ? s.add(el.dataset.tmeTrab) : s.delete(el.dataset.tmeTrab);
+    e.trabajadoresIds = Array.from(s); tmeRefrescar();
+    const sm = el.closest("details").querySelector("summary"); if(sm) sm.textContent = `Trabajadores del puesto (${s.size})`;
+    return;
+  }
+  if(el.dataset.tmeFotos!==undefined){
+    const ti = +el.dataset.tmeFotos, t = e.tareas[ti];
+    const files = Array.from(el.files||[]);
+    if((t.fotos||[]).length + files.length > 8){ alert("Máximo 8 fotos por tarea."); el.value = ""; return; }
+    for(const file of files){ try{ const r = await matrizFotoReducir(file); t.fotos.push({nombre:r.nombre, url:r.url, nota:""}); }catch(err){ alert("No se pudo leer la imagen " + file.name); } }
+    vsEl(`tmeF-${ti}`).innerHTML = tmeHtmlFotos(ti);
+    return;
+  }
+  if(el.dataset.tmeOalfile){
+    const [ti, fk] = el.dataset.tmeOalfile.split("."), file = el.files[0]; if(!file) return;
+    if(file.size > 6*1024*1024){ alert("El informe supera los 6 MB. Suba una versión más liviana."); el.value = ""; return; }
+    const f = tmeF(e.tareas[+ti], fk); f.oal = f.oal || {};
+    f.oal.archivoNombre = file.name; f.oal.archivoData = await readFileAsDataUrl(file);
+    tmeRefrescar(+ti, fk); return;
+  }
+  const k = el.dataset.tme; if(!k) return;
+  const v = el.value, parts = k.split(".");
+  const tipo = parts[0];
+  if(tipo==="p"){ e[parts[1]] = v; if(parts[1]==="areaId") { tmeRenderEditor(); return; } if(parts[1]==="fecha") tmeRefrescar(); return; }
+  if(tipo==="fi"){ e.firmas = e.firmas||{}; e.firmas[parts[1]] = v; return; }
+  if(tipo==="m"){ e.medidas[+parts[1]][parts[2]] = v; return; }
+  const ti = +parts[1], t = e.tareas[ti];
+  if(tipo==="t"){ t[parts[2]] = v; tmeRefrescar(ti); return; }
+  if(tipo==="fn"){ t.fotos[+parts[2]].nota = v; return; }
+  if(tipo==="i"){ t.ini = t.ini||{}; if(v) t.ini[parts[2]] = v; else delete t.ini[parts[2]]; vsEl(`tmeT-${ti}`).innerHTML = tmeHtmlTarea(ti); tmeRefrescar(); return; }
+  const fk = parts[2], f = tmeF(t, fk);
+  if(tipo==="d"){ if(v==="") delete f.d[parts[3]]; else f.d[parts[3]] = el.type==="number" ? +v : v; }
+  else if(tipo==="r"){ if(v) f.r[parts[3]] = v; else delete f.r[parts[3]]; }
+  else if(tipo==="o"){ f.oal = f.oal||{}; f.oal[parts[3]] = v; }
+  tmeRefrescar(ti, fk);
+});
+on(vsEl("tmeEditor"), "click", async (ev)=>{
+  const b = ev.target.closest("[data-tme-act]"); if(!b || !tmeDraft) return;
+  const e = tmeDraft, a = b.dataset.tmeAct;
+  if(a==="addTarea"){ e.tareas.push(tmeNuevaTarea()); tmeRenderEditor(); vsEl(`tmeT-${e.tareas.length-1}`).scrollIntoView({behavior:"smooth", block:"start"}); }
+  else if(a==="delTarea"){ const ti = +b.dataset.ti; if(!confirm(`¿Quitar la tarea «${e.tareas[ti].nombre||ti+1}» con sus datos y fotos?`)) return; e.tareas.splice(ti,1); tmeRenderEditor(); }
+  else if(a==="delFoto"){ const ti = +b.dataset.ti; e.tareas[ti].fotos.splice(+b.dataset.fi,1); vsEl(`tmeF-${ti}`).innerHTML = tmeHtmlFotos(ti); }
+  else if(a==="addMedida"){ e.medidas.push({id:uid(), texto:"", jerarquia:"", responsable:"", plazo:tmeSumarDias(e.fecha||tmeHoy(), 90)}); vsEl("tmeMedidas").innerHTML = tmeHtmlMedidas(); }
+  else if(a==="delMedida"){
+    const m = e.medidas[+b.dataset.mi];
+    if(m.vsMedidaId && !confirm("Esta medida ya está en «Medidas correctoras». Se quitará de aquí, pero allá se mantiene (elimínela allá si corresponde). ¿Continuar?")) return;
+    e.medidas.splice(+b.dataset.mi,1); vsEl("tmeMedidas").innerHTML = tmeHtmlMedidas();
+  }
+  else if(a==="sugerir"){ const n = tmeSugerir(); vsEl("tmeMedidas").innerHTML = tmeHtmlMedidas(); alert(n ? `Se agregaron ${n} medida(s) sugeridas con plazo de 90 días. Ajústelas a su realidad e indique el responsable de cada una.` : "No hay medidas nuevas que sugerir: ningún factor está en condición no aceptable, o ya fueron agregadas."); }
+  else if(a==="expuestos"){
+    const proto = (CACHE.protocolos||[]).find(p=>p.id==="tmert");
+    if(!proto){ alert("No se encontró el protocolo TMERT en Vigilancia de salud."); return; }
+    let n = 0;
+    for(const id of (e.trabajadoresIds||[])){
+      const t = (CACHE.trabajadores||[]).find(x=>x.id===id); if(!t) continue;
+      if((CACHE.vsExpuestos||[]).some(x=>x.protocoloId==="tmert" && x.trabajadorId===id && x.estado!=="inactivo")) continue;
+      await put("vsExpuestos", vsNuevoExpuesto("tmert", t, {puesto:e.puesto, desde:e.fecha||tmeHoy()})); n++;
+    }
+    await loadCache(); vsRefrescarTodo();
+    alert(n ? `Se agregaron ${n} trabajador(es) a la nómina TMERT. Revise en «Nómina y control» la IRL y la citación a examen.` : "Todos los trabajadores del puesto ya estaban en la nómina TMERT.");
+  }
+  else if(a==="guardar") await tmeGuardar();
+  else if(a==="pdf") tmePdf(e);
+  else if(a==="cerrar"){ if(!confirm("¿Cerrar sin guardar los cambios?")) return; tmeDraft = null; vsEl("tmeEditor").innerHTML = ""; vsEl("tmeEditor").style.display = "none"; }
+});
+
+/* ---------- Informe PDF ---------- */
+function tmePdf(e){
+  const JsPDFClass = getJsPDF();
+  if(!JsPDFClass){ alert("No se pudo cargar el generador de PDF (revisa tu conexión a internet e intenta de nuevo)."); return; }
+  const doc = new JsPDFClass();
+  const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
+  let y = grdPdfEncabezado(doc, "Identificación de factores de riesgo de TME");
+  const res = tmeResultadoPuesto(e), prox = tmeProximaAccion(e);
+  const sig = (need) => { if(y + need > H - 14){ doc.addPage(); y = 16; } };
+  const cont = () => { y = doc.lastAutoTable.finalY + 6; };
+  doc.setFontSize(9); doc.setTextColor(90);
+  doc.text(doc.splitTextToSize("Protocolo de Vigilancia Ocupacional por Exposición a Factores de Riesgo de Trastornos Musculoesqueléticos V3 (MINSAL, Res. Ex. 1697) y Guía Técnica para la Evaluación y Control de Riesgos asociados al Manejo o Manipulación Manual de Carga.", W-28), 14, y);
+  y += 10; doc.setTextColor(0);
+  const trabs = (e.trabajadoresIds||[]).map(id=>(CACHE.trabajadores||[]).find(t=>t.id===id)).filter(Boolean).map(t=>t.nombre+(t.rut?" ("+t.rut+")":""));
+  doc.autoTable({startY:y, theme:"grid", styles:{fontSize:9}, columnStyles:{0:{cellWidth:50, fontStyle:"bold"}}, body:[
+    ["Puesto de trabajo", e.puesto||"—"], ["Área", e.areaId?areaName(e.areaId):"—"], ["Fecha", fmtDate(e.fecha)], ["Evaluador", e.evaluador||"—"],
+    ["Jornada diaria", e.jornadaHoras ? e.jornadaHoras+" horas" : "—"], ["Descripción", e.descripcion||"—"],
+    ["Trabajadores del puesto", trabs.length ? trabs.join(", ") : "—"],
+    ["Resultado del puesto", TME_RES_LABEL[res]], ["Próxima acción", prox.txt + (prox.fecha?" — "+fmtDate(prox.fecha):"")],
+  ]}); cont();
+  e.tareas.forEach((t, ti)=>{
+    sig(30); doc.setFontSize(12); doc.text(`Tarea ${ti+1}: ${t.nombre||""}`, 14, y); y += 5;
+    doc.setFontSize(9);
+    if(t.descripcion || t.horasDia){ const tx = doc.splitTextToSize((t.descripcion||"") + (t.horasDia?` (duración: ${t.horasDia} h/jornada)`:""), W-28); sig(tx.length*4+2); doc.text(tx, 14, y); y += tx.length*4 + 2; }
+    const fotos = t.fotos||[];
+    if(fotos.length){
+      const fw = 58, fh = 43; let x = 14;
+      sig(fh+8);
+      fotos.forEach(f=>{
+        if(x + fw > W - 12){ x = 14; y += fh + 8; sig(fh+8); }
+        try{ doc.addImage(f.url, "JPEG", x, y, fw, fh); }catch(err){}
+        if(f.nota){ doc.setFontSize(7); doc.text(doc.splitTextToSize(f.nota, fw), x, y+fh+3); doc.setFontSize(9); }
+        x += fw + 4;
+      });
+      y += fh + 8;
+    }
+    doc.autoTable({startY:y, theme:"grid", styles:{fontSize:8}, headStyles:{fillColor:[42,120,214]}, head:[["Identificación inicial (Tabla I)","Respuesta"]],
+      body:Object.keys(TME_FACTORES).map(k=>[TME_FACTORES[k].t, (t.ini||{})[k]==="SI"?"Sí":(t.ini||{})[k]==="NO"?"No":"—"])}); cont();
+    tmeFactoresPresentes(t).forEach(fk=>{
+      const f = (t.f||{})[fk] || {d:{}, r:{}}, rf = tmeResFinal(fk, f), P = TME_PREG[fk];
+      sig(20); doc.setFontSize(10); doc.text(`Identificación avanzada — ${TME_FACTORES[fk].t}`, 14, y); y += 2; doc.setFontSize(9);
+      const datos = (TME_DATOS[fk]||[]).filter(c=>f.d[c.k]!==undefined && f.d[c.k]!=="").map(c=>[c.l, c.t==="bool" ? (f.d[c.k]==="si"?"Sí":"No") : c.t==="sel" ? (c.op[f.d[c.k]]||f.d[c.k]) : `${f.d[c.k]} ${c.u||""}`]);
+      if(datos.length){ doc.autoTable({startY:y+2, theme:"grid", styles:{fontSize:8}, head:[["Dato medido u observado","Valor"]], body:datos}); cont(); }
+      const filas = lista => lista.map(p=>{ const r = tmeResp(f,p); return [p.q, r.v===null?"Sin dato":r.v==="SI"?"Sí":r.v==="NO"?"No":"No aplica"]; });
+      if(P.v){ doc.autoTable({startY:y, theme:"grid", styles:{fontSize:8}, head:[["Indicadores de riesgo","Respuesta"]], body:filas(P.v)}); cont(); }
+      else if(P.a){
+        doc.autoTable({startY:y, theme:"grid", styles:{fontSize:8}, head:[["Condición aceptable","Respuesta"]], body:filas(P.a)}); cont();
+        if(!P.a.every(p=>["SI","NA"].includes(tmeResp(f,p).v))){ doc.autoTable({startY:y, theme:"grid", styles:{fontSize:8}, head:[["Condición crítica","Respuesta"]], body:filas(P.c)}); cont(); }
+      }
+      const tx = doc.splitTextToSize(`Resultado: ${TME_RES_LABEL[rf.res]}. ${rf.motivo}`, W-28);
+      sig(tx.length*4+4); doc.setFont(undefined, "bold"); doc.text(tx, 14, y); doc.setFont(undefined, "normal"); y += tx.length*4 + 4;
+    });
+  });
+  if((e.medidas||[]).length){
+    sig(20); doc.setFontSize(11); doc.text("Medidas de control", 14, y); y += 2;
+    doc.autoTable({startY:y+2, theme:"grid", styles:{fontSize:8}, head:[["Medida","Jerarquía","Responsable","Plazo"]],
+      body:e.medidas.map(m=>[m.texto||"", m.jerarquia?(JERARQUIA_LABEL[m.jerarquia]||m.jerarquia):"", m.responsable||"", m.plazo?fmtDate(m.plazo):""])}); cont();
+  }
+  sig(50); doc.setFontSize(11); doc.text("Participación y firmas", 14, y); y += 6; doc.setFontSize(9);
+  if(e.fechaInformeTrabajadores){ doc.text(`Resultados informados a los trabajadores el ${fmtDate(e.fechaInformeTrabajadores)}.`, 14, y); y += 6; }
+  y += 14;
+  const fir = e.firmas||{}, cols = [["Representante de la empresa", fir.empleador], ["Representante de los trabajadores (CPHyS)", fir.cphs], ["Trabajadores del área", fir.trabajadores]];
+  const cw = (W-28)/3;
+  cols.forEach(([l, n], i)=>{ const x = 14 + i*cw; doc.line(x+3, y, x+cw-3, y); doc.setFontSize(8); doc.text(doc.splitTextToSize(l, cw-6), x+3, y+4); if(n) doc.text(doc.splitTextToSize(n, cw-6), x+3, y+12); });
+  doc.save(`Identificacion_TME_${String(e.puesto||"puesto").replace(/[^\wáéíóúñÁÉÍÓÚÑ-]+/g,"_")}_${e.fecha||""}.pdf`);
+}
 
 /* --- Bitácora de cumplimiento por protocolo --- */
 function renderBitFiltros(){
