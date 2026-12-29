@@ -20995,6 +20995,7 @@ function tmeRenderEditor(){
       <button class="btn secondary" data-tme-act="cerrar" type="button">Cerrar sin guardar</button>
     </div>`;
   tmeExpBtn();
+  e.tareas.forEach((t,ti)=>tmeIaUso(ti));
 }
 function tmeHtmlTarea(ti){
   const t = tmeDraft.tareas[ti], res = tmeResultadoTarea(t);
@@ -21010,6 +21011,7 @@ function tmeHtmlTarea(ti){
     <textarea data-tme="t.${ti}.descripcion">${incEsc(t.descripcion)}</textarea>
     <div style="margin-top:10px;"><strong>Fotos de la tarea</strong> <span class="kv">(el protocolo exige al menos fotos; agregue también las medidas con el Angle Meter)</span></div>
     <div id="tmeF-${ti}">${tmeHtmlFotos(ti)}</div>
+    <div id="tmeIA-${ti}">${tmeHtmlIA(ti)}</div>
     <h4 style="margin:14px 0 4px;">Identificación inicial (Tabla I)</h4>
     <div style="overflow-x:auto;"><table><tbody>${ini}</tbody></table></div>
     <div class="kv">Si todas son «No», la tarea no tiene factores de riesgo de TME: se repite la identificación en 3 años o cuando cambie la tarea.</div>
@@ -21024,6 +21026,74 @@ function tmeHtmlFotos(ti){
       <input data-tme="fn.${ti}.${fi}" value="${incEsc(f.nota||"")}" placeholder="Nota (ej: tronco 35°)" style="margin-top:4px;">
       <button class="subtle-btn" data-tme-act="delFoto" data-ti="${ti}" data-fi="${fi}" type="button">Quitar</button></div>`).join("")}</div>
     <input type="file" accept="image/*" multiple data-tme-fotos="${ti}">`;
+}
+const TME_IA_SEG = {troncoFlex:"Flexión de tronco", cuelloFlex:"Flexión de cuello", brazoElev:"Elevación del brazo", rodillaSentadoAng:"Rodilla (sentado)"};
+const TME_IA_MAX_FOTOS = 6;
+let tmeIaOcupado = false;
+/* Apoyo de IA: análisis de las fotos de la tarea. Todo queda como sugerencia: el evaluador decide qué usar. */
+function tmeHtmlIA(ti){
+  const t = tmeDraft.tareas[ti], ia = t.ia, fs = tmeFactoresPresentes(t);
+  const puede = (t.fotos||[]).length && fs.length;
+  let html = `<div style="background:#f3f7fd;border:1px solid #cfe0f5;border-radius:10px;padding:10px 12px;margin:10px 0;">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <button class="btn secondary small" data-tme-act="ia" data-ti="${ti}" type="button"${puede&&!tmeIaOcupado?"":" disabled"}>✨ ${ia?"Volver a analizar":"Analizar fotos con IA"}</button>
+      <span class="kv">${!(t.fotos||[]).length ? "Agregue fotos de la tarea para usar la IA." : !fs.length ? "Marque primero los factores de riesgo en la identificación inicial." : `La IA observa las fotos${(t.fotos||[]).length>TME_IA_MAX_FOTOS?` (las primeras ${TME_IA_MAX_FOTOS})`:""}, estima ángulos y sugiere medidas. Es un apoyo: usted confirma todo.`}</span>
+    </div>`;
+  if(ia){
+    const fPost = tmeF(t, "postura"), usados = fPost.iaUsados || {};
+    html += `<div style="margin-top:8px;"><strong>Lo que observa la IA</strong> <span class="kv">(${fmtDate(ia.fecha)})</span><div>${incEsc(ia.observaciones||"")}</div></div>`;
+    (ia.factores||[]).forEach(x=>{
+      html += `<div style="margin-top:6px;"><strong>${incEsc(TME_FACTORES[x.factor]?TME_FACTORES[x.factor].t:x.factor)}:</strong> ${incEsc(x.observacion)}${(x.posiblesCriticas||[]).length?`<div class="kv" style="color:#b42318;">Posibles condiciones críticas (confírmelas en la tabla): ${incEsc(x.posiblesCriticas.join(" · "))}</div>`:""}</div>`;
+    });
+    if((ia.angulos||[]).length){
+      const conPostura = fs.includes("postura");
+      html += `<div style="margin-top:8px;"><strong>Ángulos estimados</strong> <span class="kv">(referencia; su medida con el Angle Meter manda)</span><table style="margin-top:4px;"><tbody>${ia.angulos.map((a,ai)=>{
+        return `<tr><td>${incEsc(TME_IA_SEG[a.segmento]||a.segmento)}</td><td><strong>~${a.grados}°</strong></td><td class="kv">${a.foto?"foto "+a.foto+" · ":""}confianza ${incEsc(a.confianza)}${a.nota?" · "+incEsc(a.nota):""}</td>
+          <td>${!conPostura ? '<span class="kv">Marque «Posturas» para usarlo</span>' : `<span class="pill vigente" data-ia-uso="${ai}" style="display:none;">En uso</span><button class="subtle-btn" data-tme-act="iaAng" data-ti="${ti}" data-ai="${ai}" type="button">Usar</button>`}</td></tr>`;
+      }).join("")}</tbody></table></div>`;
+    }
+    if((ia.medidas||[]).length){
+      const ya = new Set((tmeDraft.medidas||[]).map(m=>matrizNorm(m.texto)));
+      html += `<div style="margin-top:8px;"><strong>Medidas sugeridas por la IA</strong><table style="margin-top:4px;"><tbody>${ia.medidas.map((m,mi)=>`<tr><td><span class="pill pendiente">${incEsc(m.jerarquia)}) ${incEsc(JERARQUIA_LABEL[m.jerarquia]||"")}</span></td><td>${incEsc(m.texto)}<div class="kv">${incEsc(m.justificacion||"")}</div></td>
+        <td>${ya.has(matrizNorm(m.texto)) ? '<span class="pill vigente">Agregada</span>' : `<button class="subtle-btn" data-tme-act="iaMed" data-ti="${ti}" data-mi="${mi}" type="button">Agregar</button>`}</td></tr>`).join("")}</tbody></table></div>`;
+    }
+  }
+  return html + "</div>";
+}
+function tmeIaRender(ti){ const box = vsEl(`tmeIA-${ti}`); if(box){ box.innerHTML = tmeHtmlIA(ti); tmeIaUso(ti); } }
+/* Marca qué ángulos de la IA están en uso sin redibujar los botones (para no perder un clic). */
+function tmeIaUso(ti){
+  const box = vsEl(`tmeIA-${ti}`), t = tmeDraft.tareas[ti]; if(!box || !t.ia) return;
+  const f = tmeF(t, "postura"), usados = f.iaUsados || {};
+  (t.ia.angulos||[]).forEach((a, ai)=>{
+    const pill = box.querySelector(`[data-ia-uso="${ai}"]`), btn = box.querySelector(`[data-tme-act="iaAng"][data-ai="${ai}"]`);
+    if(!pill || !btn) return;
+    const actual = f.d[a.segmento], usado = !!usados[a.segmento] && +actual===a.grados;
+    pill.style.display = usado ? "" : "none"; btn.style.display = usado ? "none" : "";
+    btn.textContent = "Usar" + (actual!==undefined && actual!=="" ? ` (hoy: ${actual}°)` : "");
+  });
+}
+async function tmeAnalizarIA(ti){
+  const t = tmeDraft.tareas[ti];
+  if(storageMode !== "api"){ alert("El análisis con IA solo está disponible cuando la app está conectada al servidor."); return; }
+  if(!sessionStorage.getItem("tmeIaAviso")){
+    if(!confirm("Las fotos de la tarea se enviarán al servicio de IA (Anthropic) para analizarlas. Procure que no se vean rostros cuando sea posible. ¿Continuar?")) return;
+    sessionStorage.setItem("tmeIaAviso", "1");
+  }
+  const fotos = (t.fotos||[]).slice(0, TME_IA_MAX_FOTOS).map(f=>{ const m = /^data:([^;]+);base64,(.*)$/.exec(f.url||""); return m ? {tipo:m[1], data:m[2]} : null; }).filter(Boolean);
+  const fs = tmeFactoresPresentes(t);
+  tmeIaOcupado = true;
+  const box = vsEl(`tmeIA-${ti}`); box.innerHTML = tmeHtmlIA(ti);
+  const btn = box.querySelector('[data-tme-act="ia"]'); if(btn) btn.textContent = "Analizando… puede tardar hasta un minuto";
+  try{
+    const r = await apiFetch("POST", "/api/ia/tme-analizar", {
+      imagenes: fotos, puesto: tmeDraft.puesto, tarea: t.nombre, descripcion: t.descripcion, horasDia: t.horasDia, factores: fs,
+      datos: Object.fromEntries(fs.map(k=>[k, ((t.f||{})[k]||{}).d||{}])), medidasActuales: (tmeDraft.medidas||[]).map(m=>m.texto),
+    });
+    t.ia = {fecha:tmeHoy(), observaciones:r.observaciones||"", factores:r.factores||[], angulos:r.angulos||[], medidas:r.medidas||[], fotosAnalizadas:fotos.length};
+  }catch(err){ alert("No se pudo analizar con IA: " + err.message); }
+  finally{ tmeIaOcupado = false; }
+  if(tmeDraft && tmeDraft.tareas[ti]===t) tmeIaRender(ti);
 }
 function tmeHtmlFactor(ti, fk){
   const t = tmeDraft.tareas[ti], f = tmeF(t, fk);
@@ -21208,7 +21278,7 @@ on(vsEl("tmeTable"), "click", async (ev)=>{
     if(tmeDraft && !confirm("Hay una identificación abierta sin guardar. ¿Descartarla?")) return;
     const n = JSON.parse(JSON.stringify(rec));
     Object.assign(n, {id:uid(), fecha:tmeHoy(), anteriorId:rec.id, vsEvalId:null, fechaInformeTrabajadores:"", fechaCreacion:new Date().toISOString()});
-    n.medidas = []; n.tareas.forEach(t=>Object.values(t.f||{}).forEach(f=>{ delete f.oal; }));
+    n.medidas = []; n.tareas.forEach(t=>{ delete t.ia; Object.values(t.f||{}).forEach(f=>{ delete f.oal; delete f.iaUsados; }); });
     tmeAbrir(n);
     alert("Se copió la identificación anterior con fecha de hoy. Actualice los datos, las fotos y las respuestas según la situación actual, y guarde.");
   }
@@ -21232,7 +21302,7 @@ on(vsEl("tmeEditor"), "change", async (ev)=>{
     const files = Array.from(el.files||[]);
     if((t.fotos||[]).length + files.length > 8){ alert("Máximo 8 fotos por tarea."); el.value = ""; return; }
     for(const file of files){ try{ const r = await matrizFotoReducir(file); t.fotos.push({nombre:r.nombre, url:r.url, nota:""}); }catch(err){ alert("No se pudo leer la imagen " + file.name); } }
-    vsEl(`tmeF-${ti}`).innerHTML = tmeHtmlFotos(ti);
+    vsEl(`tmeF-${ti}`).innerHTML = tmeHtmlFotos(ti); tmeIaRender(ti);
     return;
   }
   if(el.dataset.tmeOalfile){
@@ -21251,9 +21321,9 @@ on(vsEl("tmeEditor"), "change", async (ev)=>{
   const ti = +parts[1], t = e.tareas[ti];
   if(tipo==="t"){ t[parts[2]] = v; tmeRefrescar(ti); return; }
   if(tipo==="fn"){ t.fotos[+parts[2]].nota = v; return; }
-  if(tipo==="i"){ t.ini = t.ini||{}; if(v) t.ini[parts[2]] = v; else delete t.ini[parts[2]]; vsEl(`tmeT-${ti}`).innerHTML = tmeHtmlTarea(ti); tmeRefrescar(); return; }
+  if(tipo==="i"){ t.ini = t.ini||{}; if(v) t.ini[parts[2]] = v; else delete t.ini[parts[2]]; vsEl(`tmeT-${ti}`).innerHTML = tmeHtmlTarea(ti); tmeIaUso(ti); tmeRefrescar(); return; }
   const fk = parts[2], f = tmeF(t, fk);
-  if(tipo==="d"){ if(v==="") delete f.d[parts[3]]; else f.d[parts[3]] = el.type==="number" ? +v : v; }
+  if(tipo==="d"){ if(v==="") delete f.d[parts[3]]; else f.d[parts[3]] = el.type==="number" ? +v : v; if(f.iaUsados) delete f.iaUsados[parts[3]]; if(fk==="postura") tmeIaUso(ti); }
   else if(tipo==="r"){ if(v) f.r[parts[3]] = v; else delete f.r[parts[3]]; }
   else if(tipo==="o"){ f.oal = f.oal||{}; f.oal[parts[3]] = v; }
   tmeRefrescar(ti, fk);
@@ -21263,7 +21333,7 @@ on(vsEl("tmeEditor"), "click", async (ev)=>{
   const e = tmeDraft, a = b.dataset.tmeAct;
   if(a==="addTarea"){ e.tareas.push(tmeNuevaTarea()); tmeRenderEditor(); vsEl(`tmeT-${e.tareas.length-1}`).scrollIntoView({behavior:"smooth", block:"start"}); }
   else if(a==="delTarea"){ const ti = +b.dataset.ti; if(!confirm(`¿Quitar la tarea «${e.tareas[ti].nombre||ti+1}» con sus datos y fotos?`)) return; e.tareas.splice(ti,1); tmeRenderEditor(); }
-  else if(a==="delFoto"){ const ti = +b.dataset.ti; e.tareas[ti].fotos.splice(+b.dataset.fi,1); vsEl(`tmeF-${ti}`).innerHTML = tmeHtmlFotos(ti); }
+  else if(a==="delFoto"){ const ti = +b.dataset.ti; e.tareas[ti].fotos.splice(+b.dataset.fi,1); vsEl(`tmeF-${ti}`).innerHTML = tmeHtmlFotos(ti); tmeIaRender(ti); }
   else if(a==="addMedida"){ e.medidas.push({id:uid(), texto:"", jerarquia:"", responsable:"", plazo:tmeSumarDias(e.fecha||tmeHoy(), 90)}); vsEl("tmeMedidas").innerHTML = tmeHtmlMedidas(); }
   else if(a==="delMedida"){
     const m = e.medidas[+b.dataset.mi];
@@ -21282,6 +21352,17 @@ on(vsEl("tmeEditor"), "click", async (ev)=>{
     }
     await loadCache(); vsRefrescarTodo();
     alert(n ? `Se agregaron ${n} trabajador(es) a la nómina TMERT. Revise en «Nómina y control» la IRL y la citación a examen.` : "Todos los trabajadores del puesto ya estaban en la nómina TMERT.");
+  }
+  else if(a==="ia"){ await tmeAnalizarIA(+b.dataset.ti); }
+  else if(a==="iaAng"){
+    const ti = +b.dataset.ti, t = e.tareas[ti], an = t.ia.angulos[+b.dataset.ai], f = tmeF(t, "postura");
+    f.d[an.segmento] = an.grados; f.iaUsados = f.iaUsados || {}; f.iaUsados[an.segmento] = true;
+    vsEl(`tmeT-${ti}`).innerHTML = tmeHtmlTarea(ti); tmeIaUso(ti); tmeRefrescar(ti);
+  }
+  else if(a==="iaMed"){
+    const ti = +b.dataset.ti, m = e.tareas[ti].ia.medidas[+b.dataset.mi];
+    e.medidas.push({id:uid(), texto:m.texto, jerarquia:m.jerarquia, responsable:"", plazo:tmeSumarDias(e.fecha||tmeHoy(), 90), origen:"Sugerida por IA · "+(TME_FACTORES[m.factor]?TME_FACTORES[m.factor].t:""), ia:true});
+    tmeIaRender(ti); vsEl("tmeMedidas").innerHTML = tmeHtmlMedidas();
   }
   else if(a==="guardar") await tmeGuardar();
   else if(a==="pdf") tmePdf(e);
@@ -21324,12 +21405,18 @@ function tmePdf(e){
       });
       y += fh + 8;
     }
+    if(t.ia){
+      const lin = [`Apoyo de IA (análisis de ${t.ia.fotosAnalizadas||""} foto(s), ${fmtDate(t.ia.fecha)}): ${t.ia.observaciones||""}`].concat((t.ia.factores||[]).map(x=>`${TME_FACTORES[x.factor]?TME_FACTORES[x.factor].t:x.factor}: ${x.observacion}`));
+      doc.setFontSize(8); doc.setTextColor(60);
+      lin.forEach(l=>{ const tx = doc.splitTextToSize(l, W-28); sig(tx.length*3.6+2); doc.text(tx, 14, y); y += tx.length*3.6 + 1.5; });
+      doc.setTextColor(0); doc.setFontSize(9); y += 2;
+    }
     doc.autoTable({startY:y, theme:"grid", styles:{fontSize:8}, headStyles:{fillColor:[42,120,214]}, head:[["Identificación inicial (Tabla I)","Respuesta"]],
       body:Object.keys(TME_FACTORES).map(k=>[TME_FACTORES[k].t, (t.ini||{})[k]==="SI"?"Sí":(t.ini||{})[k]==="NO"?"No":"—"])}); cont();
     tmeFactoresPresentes(t).forEach(fk=>{
       const f = (t.f||{})[fk] || {d:{}, r:{}}, rf = tmeResFinal(fk, f), P = TME_PREG[fk];
       sig(20); doc.setFontSize(10); doc.text(`Identificación avanzada — ${TME_FACTORES[fk].t}`, 14, y); y += 2; doc.setFontSize(9);
-      const datos = (TME_DATOS[fk]||[]).filter(c=>f.d[c.k]!==undefined && f.d[c.k]!=="").map(c=>[c.l, c.t==="bool" ? (f.d[c.k]==="si"?"Sí":"No") : c.t==="sel" ? (c.op[f.d[c.k]]||f.d[c.k]) : `${f.d[c.k]} ${c.u||""}`]);
+      const datos = (TME_DATOS[fk]||[]).filter(c=>f.d[c.k]!==undefined && f.d[c.k]!=="").map(c=>[c.l, (c.t==="bool" ? (f.d[c.k]==="si"?"Sí":"No") : c.t==="sel" ? (c.op[f.d[c.k]]||f.d[c.k]) : `${f.d[c.k]} ${c.u||""}`) + ((f.iaUsados||{})[c.k] ? " (estimado por IA desde foto)" : "")]);
       if(datos.length){ doc.autoTable({startY:y+2, theme:"grid", styles:{fontSize:8}, head:[["Dato medido u observado","Valor"]], body:datos}); cont(); }
       const filas = lista => lista.map(p=>{ const r = tmeResp(f,p); return [p.q, r.v===null?"Sin dato":r.v==="SI"?"Sí":r.v==="NO"?"No":"No aplica"]; });
       if(P.v){ doc.autoTable({startY:y, theme:"grid", styles:{fontSize:8}, head:[["Indicadores de riesgo","Respuesta"]], body:filas(P.v)}); cont(); }
@@ -21344,7 +21431,7 @@ function tmePdf(e){
   if((e.medidas||[]).length){
     sig(20); doc.setFontSize(11); doc.text("Medidas de control", 14, y); y += 2;
     doc.autoTable({startY:y+2, theme:"grid", styles:{fontSize:8}, head:[["Medida","Jerarquía","Responsable","Plazo"]],
-      body:e.medidas.map(m=>[m.texto||"", m.jerarquia?(JERARQUIA_LABEL[m.jerarquia]||m.jerarquia):"", m.responsable||"", m.plazo?fmtDate(m.plazo):""])}); cont();
+      body:e.medidas.map(m=>[(m.texto||"") + (m.ia?" (sugerida por IA)":""), m.jerarquia?(JERARQUIA_LABEL[m.jerarquia]||m.jerarquia):"", m.responsable||"", m.plazo?fmtDate(m.plazo):""])}); cont();
   }
   sig(50); doc.setFontSize(11); doc.text("Participación y firmas", 14, y); y += 6; doc.setFontSize(9);
   if(e.fechaInformeTrabajadores){ doc.text(`Resultados informados a los trabajadores el ${fmtDate(e.fechaInformeTrabajadores)}.`, 14, y); y += 6; }
@@ -21352,6 +21439,7 @@ function tmePdf(e){
   const fir = e.firmas||{}, cols = [["Representante de la empresa", fir.empleador], ["Representante de los trabajadores (CPHyS)", fir.cphs], ["Trabajadores del área", fir.trabajadores]];
   const cw = (W-28)/3;
   cols.forEach(([l, n], i)=>{ const x = 14 + i*cw; doc.line(x+3, y, x+cw-3, y); doc.setFontSize(8); doc.text(doc.splitTextToSize(l, cw-6), x+3, y+4); if(n) doc.text(doc.splitTextToSize(n, cw-6), x+3, y+12); });
+  if(e.tareas.some(t=>t.ia)){ y += 18; sig(10); doc.setFontSize(7); doc.setTextColor(90); doc.text(doc.splitTextToSize("Las observaciones, ángulos y medidas marcadas como de IA son un apoyo generado a partir de fotos y fueron revisadas por el evaluador; la identificación se basa en la observación directa del puesto.", W-28), 14, y); doc.setTextColor(0); y += 8; }
   doc.save(`Identificacion_TME_${String(e.puesto||"puesto").replace(/[^\wáéíóúñÁÉÍÓÚÑ-]+/g,"_")}_${e.fecha||""}.pdf`);
 }
 
