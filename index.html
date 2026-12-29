@@ -13066,11 +13066,20 @@ function capacitacionCumplimiento(c){
    ========================================================= */
 const TIPO_REGISTRO_LABEL = { inspeccion:"Inspección", observacion:"Observación" };
 const ESTADO_INS_LABEL = { abierta:"Abierta", cerrada:"Cerrada" };
+/* Inspección u observación general: sin checklist, solo hallazgos (p. ej. un recorrido por oficinas). */
+const INS_GENERAL_ID = "general";
+const INS_GENERAL_LABEL = "Inspección general / recorrido (sin formato, solo hallazgos)";
 
 function renderInsTipoOptions(){
   const tipoRegistro = document.getElementById("insTipoRegistro").value;
   const opts = CACHE.checklists.filter(c=> (c.categoria||"ambos")==="ambos" || c.categoria===tipoRegistro);
-  fillSelect(document.getElementById("insTipo"), opts.map(c=>({id:c.id,label:c.nombre})), false);
+  fillSelect(document.getElementById("insTipo"), [{id:INS_GENERAL_ID, label:INS_GENERAL_LABEL}].concat(opts.map(c=>({id:c.id,label:c.nombre}))), false);
+  if(opts.length) document.getElementById("insTipo").value = opts[0].id;
+}
+/* Formato de nombre o "General" para inspecciones sin formato (recorridos abiertos). */
+function insFormatoNombre(tipoId){
+  if(tipoId===INS_GENERAL_ID) return "General (sin formato)";
+  const cl = (CACHE.checklists||[]).find(c=>c.id===tipoId); return cl ? cl.nombre : "—";
 }
 document.getElementById("insTipoRegistro").addEventListener("change", ()=>{
   renderInsTipoOptions();
@@ -13093,6 +13102,7 @@ function renderChecklistFor(clId){
 }
 function drawChecklist(){
   const wrap = document.getElementById("insChecklist");
+  if(document.getElementById("insTipo").value===INS_GENERAL_ID){ wrap.innerHTML = '<div class="desc">Inspección general: no lleva checklist. Registre abajo cada hallazgo con su foto, nivel de riesgo, responsable y plazo.</div>'; return; }
   wrap.innerHTML = currentChecklistItems.map((it,idx)=>{
     if(it.tipo==="texto"){
       const val = (it.valorTexto||"").replace(/"/g,"&quot;");
@@ -13614,6 +13624,7 @@ on(document.getElementById("saveInspeccionBtn"), "click", async () => {
   const fecha = document.getElementById("insFecha").value || new Date().toISOString().slice(0,10);
   const descripcion = document.getElementById("insDescripcion").value.trim();
   if(!areaId || !inspector){ alert("Complete área e inspector."); return; }
+  if(tipoId===INS_GENERAL_ID && !currentFindings.some(f=>(f.desc||"").trim())){ alert("En una inspección general registre al menos un hallazgo con su descripción (use «+ Agregar hallazgo»)."); return; }
 
   if(insEditingId){
     const anterior = CACHE.inspecciones.find(i=>i.id===insEditingId);
@@ -13675,7 +13686,7 @@ function renderInspeccionesTable(){
     return `<tr>
       <td>${fmtDate(i.fecha)}</td>
       <td><span class="pill ${tipoReg==='observacion'?'medio':'pendiente'}">${TIPO_REGISTRO_LABEL[tipoReg]}</span></td>
-      <td>${cl?cl.nombre:"—"}</td><td>${areaName(i.areaId)}</td><td>${i.inspector}</td>
+      <td>${incEsc(insFormatoNombre(i.tipoId))}</td><td>${areaName(i.areaId)}</td><td>${i.inspector}</td>
       <td>${(i.findings||[]).length}</td><td>${abiertas>0?`<span class="pill alto">${abiertas} abiertas</span>`:'<span class="pill bajo">0</span>'}</td>
       <td><span class="pill ${estado==='abierta'?'proceso':'cerrada'}">${ESTADO_INS_LABEL[estado]}</span></td>
       <td><button class="btn secondary small" data-ins-ver="${i.id}">Ver / Cerrar</button></td>
@@ -13995,7 +14006,7 @@ function openInspeccionModal(id){
     : '<div class="empty">Sin personas/vehículos registrados</div>';
   openModal(`
     <h3>${TIPO_REGISTRO_LABEL[tipoReg]} — ${fmtDate(rec.fecha)}</h3>
-    <div class="kv" style="margin-bottom:10px;">Formato: ${cl?cl.nombre:"—"} · Área: ${areaName(rec.areaId)} · Inspector: ${rec.inspector} · Estado: <span class="pill ${estado==='abierta'?'proceso':'cerrada'}">${ESTADO_INS_LABEL[estado]}</span></div>
+    <div class="kv" style="margin-bottom:10px;">Formato: ${incEsc(insFormatoNombre(rec.tipoId))} · Área: ${areaName(rec.areaId)} · Inspector: ${rec.inspector} · Estado: <span class="pill ${estado==='abierta'?'proceso':'cerrada'}">${ESTADO_INS_LABEL[estado]}</span></div>
     <div style="margin-bottom:10px;"><strong>Descripción / motivo:</strong><div>${rec.descripcion? rec.descripcion : '<span class="empty">Sin descripción registrada</span>'}</div></div>
     <div style="margin-bottom:10px;"><strong>Checklist</strong>${checklistHtml}</div>
     <div style="margin-bottom:10px;"><strong>Hallazgos</strong>${findingsHtml}</div>
@@ -14181,7 +14192,7 @@ function descargarInspeccionPdf(rec){
   doc.text(`${TIPO_REGISTRO_LABEL[tipoReg]} — ${fmtDate(rec.fecha)}`, 14, y); y += 8;
   doc.setFontSize(10);
   doc.text(`Empresa: ${(CACHE.empresa&&CACHE.empresa.razonSocial)||"—"}`, 14, y); y += 6;
-  doc.text(`Formato: ${cl?cl.nombre:"—"}   Área: ${areaName(rec.areaId)}   Inspector: ${rec.inspector||"—"}   Estado: ${ESTADO_INS_LABEL[estado]}`, 14, y); y += 8;
+  doc.text(`Formato: ${insFormatoNombre(rec.tipoId)}   Área: ${areaName(rec.areaId)}   Inspector: ${rec.inspector||"—"}   Estado: ${ESTADO_INS_LABEL[estado]}`, 14, y); y += 8;
   if(rec.descripcion){
     doc.setFont(undefined,"bold"); doc.text("Descripción / motivo:", 14, y); doc.setFont(undefined,"normal"); y += 5;
     const splitDesc = doc.splitTextToSize(rec.descripcion, 180);
