@@ -4429,6 +4429,15 @@
           <input id="cfgNumTrabajadores" type="number" min="0">
           <div class="kv" id="cfgTramoEmpresaHint" style="margin-top:4px;"></div>
         </div>
+        <div>
+          <label>Comité Paritario (CPHyS)</label>
+          <select id="cfgCphysAplica">
+            <option value="auto">Automático: corresponde con más de 25 trabajadores</option>
+            <option value="si">Sí corresponde (la empresa tiene o debe tener Comité)</option>
+            <option value="no">No corresponde (sin Comité Paritario)</option>
+          </select>
+          <div class="kv" id="cfgCphysHint" style="margin-top:4px;"></div>
+        </div>
       </div>
       <label style="margin-top:12px;">Logo de la empresa</label>
       <input type="file" id="cfgLogoInput" accept="image/*">
@@ -12518,6 +12527,7 @@ function poblarFormConfigEmpresa(){
   document.getElementById("cfgOrganismoAdm").value = e.organismoAdministrador || "";
   document.getElementById("cfgNumAdherente").value = e.numAdherente || "";
   document.getElementById("cfgNumTrabajadores").value = e.numTrabajadores!=null ? e.numTrabajadores : (CACHE.trabajadores||[]).length;
+  document.getElementById("cfgCphysAplica").value = ["si","no"].includes(e.cphysAplica) ? e.cphysAplica : "auto";
   actualizarTramoEmpresaHint();
   document.getElementById("cfgUsarRirdaLdr").checked = !!e.usarRirdaLdr;
   document.getElementById("cfgIapHabilitado").checked = e.iapHabilitado !== false;
@@ -12548,8 +12558,27 @@ function actualizarTramoEmpresaHint(){
   if(!hint) return;
   const n = +document.getElementById("cfgNumTrabajadores").value || 0;
   hint.textContent = `Tramo: ${TRAMO_EMPRESA_LABEL[tramoEmpresa(n)]} trabajadores`;
+  const h2 = document.getElementById("cfgCphysHint"), sel = document.getElementById("cfgCphysAplica");
+  if(h2 && sel){
+    const tiene = cphysAplicaSegun(sel.value, n);
+    h2.textContent = tiene ? "El Dashboard muestra los indicadores del Comité Paritario." : "El Dashboard oculta los indicadores del Comité Paritario (la pestaña CPHyS y sus datos se conservan).";
+  }
+}
+/* ¿La empresa tiene (o debe tener) Comité Paritario? "si"/"no" lo fija el usuario en Configuración;
+   "auto" (por defecto) sigue el N° de trabajadores: corresponde con más de 25. Si el N° no se ha
+   indicado, se asume que corresponde (comportamiento anterior: siempre se mostraba). */
+function cphysAplicaSegun(modo, n){
+  if(modo === "si") return true;
+  if(modo === "no") return false;
+  return n ? n > 25 : true;
+}
+function empresaTieneCphys(){
+  const e = CACHE.empresa || {};
+  const n = e.numTrabajadores!=null && e.numTrabajadores!=="" ? +e.numTrabajadores : (CACHE.trabajadores||[]).length;
+  return cphysAplicaSegun(e.cphysAplica || "auto", n);
 }
 document.getElementById("cfgNumTrabajadores").addEventListener("input", actualizarTramoEmpresaHint);
+document.getElementById("cfgCphysAplica").addEventListener("change", actualizarTramoEmpresaHint);
 /* No todas las empresas necesitan el módulo de IAP de otras empresas
    (Capacitación) -- se puede ocultar por empresa desde Configuración.
    Por defecto queda visible (iapHabilitado !== false), para no esconder
@@ -12891,11 +12920,13 @@ function renderDashboard(){
       tile("Cumplimiento plan de capacitación", capPct+"%", capAsistieron+" de "+capConvocados+" asistencias", null, "calendar", "var(--s1)"),
       tile("Inspecciones registradas", CACHE.inspecciones.length, "histórico", null, "calendar", "var(--s1)"),
     ]) +
-    tileSection("Comité paritario, emergencias, EPP y vehículos", "var(--s1)", [
+    tileSection(empresaTieneCphys() ? "Comité paritario, emergencias, EPP y vehículos" : "Emergencias, EPP y vehículos", "var(--s1)", [
+      ...(empresaTieneCphys() ? [
       tile("CPHyS — días desde última reunión ordinaria", cphysDiasDesdeOrdinaria===null?"—":cphysDiasDesdeOrdinaria, cphysDiasDesdeOrdinaria===null?"sin reuniones ordinarias registradas":(cphysDiasDesdeOrdinaria<=31?"dentro del plazo mensual":"sobre el plazo mensual"), cphysSemaforoReunion, "people", "var(--s1)"),
       ...(cphysChq ? [tile("CPHyS — lista de chequeo", cphysChq.pct===null?"—":cphysChq.pct+"%", "última evaluación: "+fmtDate(cphysChq.fecha), cphysPctSemaforo(cphysChq.pct), "people", "var(--s1)")] : []),
       ...(cphysCompTotal ? [tile("CPHyS — compromisos abiertos", cphysCompAbiertos, cphysCompVencidos+" vencido(s) de "+cphysCompTotal+" registrados", cphysCompVencidos>0?"alto":(cphysCompAbiertos>0?"medio":"bajo"), "people", "var(--s1)")] : []),
       tile("CPHyS — investigaciones pendientes", cphysPendientesInvestigar, "de "+cphysAccidentesAll.length+" accidentes/incidentes", cphysPendientesInvestigar>0?"alto":"bajo", "people", "var(--s1)"),
+      ] : []),
       tile("GRD — cumplimiento global", grdPct+"%", "diagnóstico, plan de respuesta y simulacros", grdEtapaSemaforo(grdPct), "people", "var(--s1)"),
       ...(mn.ext.total ? [tile("Extintores por revisar", mn.ext.no+mn.ext.inc, "de "+mn.ext.total+" registrados · "+mn.ext.no+" no cumple · "+mn.ext.inc+" incompleto(s)", mn.ext.no>0?"alto":(mn.ext.inc>0?"medio":"bajo"), "people", "var(--s1)")] : []),
       tile("Planos de emergencia", mn.planos, mn.planos ? "dibujados con símbolos de emergencia" : "sin plano de emergencias dibujado", null, "people", "var(--s1)"),
@@ -29035,6 +29066,7 @@ on(document.getElementById("saveEmpresaBtn"), "click", async () => {
     organismoAdministrador: document.getElementById("cfgOrganismoAdm").value.trim(),
     numAdherente: document.getElementById("cfgNumAdherente").value.trim(),
     numTrabajadores: +document.getElementById("cfgNumTrabajadores").value || 0,
+    cphysAplica: document.getElementById("cfgCphysAplica").value || "auto",
     usarRirdaLdr: document.getElementById("cfgUsarRirdaLdr").checked,
     iapHabilitado: document.getElementById("cfgIapHabilitado").checked,
     logo: cfgLogoPendiente || anterior.logo || null,
